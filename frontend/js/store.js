@@ -19,6 +19,7 @@ const state = {
   solutions: [],
   selectedSolutionId: null,
   whatIfImpact: null,
+  solveTrace: null,
   diagnosis: null,
   lastOptimizeSec: null,
   heatmapMode: "before", // before | after | diff

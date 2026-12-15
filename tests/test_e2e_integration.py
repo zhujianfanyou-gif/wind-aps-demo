@@ -55,6 +55,9 @@ def run_all_acceptance_checks() -> None:
     opt_data = r_opt.json()
     assert opt_data["feasible"] is True
     assert opt_data["what_if_impact"] is not None
+    trace = opt_data.get("solve_trace")
+    assert trace is not None and len(trace["generation_history"]) == 29
+    assert all(x["hard_violations"] == 0 for x in trace["cpsat_repair_log"] if x["kept"])
     sol_by_tag = {s["tag"]: s for s in opt_data["solutions"]}
     assert {"方案A-保交期", "方案B-保成本", "方案C-折中平衡"}.issubset(sol_by_tag.keys())
     assert sol_by_tag["方案A-保交期"]["f1_weighted_delay"] <= sol_by_tag["方案B-保成本"]["f1_weighted_delay"]

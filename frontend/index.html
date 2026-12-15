@@ -358,6 +358,15 @@
             </div>
           </div>
 
+          <!-- 算法求解过程回放（真实 solve_trace） -->
+          <details open class="panel">
+            <summary class="panel-header cursor-pointer">
+              <h2 class="panel-title">算法求解过程可视化回放（TOC 启发式 → NSGA-II 演化 → CP-SAT 齿轮组修复）</h2>
+              <span class="text-xs" style="color: var(--text-muted);">100% 真实求解埋点数据 · 点击展开/收起</span>
+            </summary>
+            <div id="solverTraceContainer" class="p-4"></div>
+          </details>
+
           <!-- 方案对比表 -->
           <div class="panel">
             <div class="panel-header">
@@ -458,6 +467,7 @@
     import { initRdWorkflowTab } from "./js/rd_workflow.js";
     import { renderModelExplainerPage, renderCapacityEnvelope, resizeExplainerCharts } from "./js/model_explainer.js";
     import { initBriefingMode } from "./js/briefing.js";
+    import { renderSolverTracePanel, resizeSolverTraceCharts } from "./js/solver_trace.js";
 
     function showToast(msg, type = "info") {
       const box = document.getElementById("toastContainer");
@@ -771,6 +781,7 @@
       });
       renderRadarChart("radarContainer", s.solutions);
       renderCostStackedChart("costChartContainer", s.solutions);
+      renderSolverTracePanel("solverTraceContainer", s.solveTrace, s.solutions);
 
       const solA = s.solutions.find((x) => x.solution_id === "sol_A");
       const solC = s.solutions.find((x) => x.solution_id === "sol_C");
@@ -906,6 +917,7 @@
           solutions: res.solutions,
           beforeLoad: res.before_load,
           whatIfImpact: res.what_if_impact,
+          solveTrace: res.solve_trace || null,
           selectedSolutionId: defaultSol.solution_id,
           heatmapMode: "after",
           lastOptimizeSec: sec,
@@ -1021,6 +1033,7 @@
     window.addEventListener("resize", () => {
       resizeCharts();
       resizeExplainerCharts();
+      resizeSolverTraceCharts();
     });
 
     document.getElementById("resEnvDept")?.addEventListener("change", (e) => {

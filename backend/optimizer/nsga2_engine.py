@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections import defaultdict
+import time
 from typing import Dict, List, Optional, Tuple
 import numpy as np
 
@@ -248,7 +249,8 @@ def run_nsga2_optimization(
     generations: int = 28,
     seed: int = 42,
 ) -> Dict:
-    """Run TOC-seeded NSGA-II + CP-SAT repair, returning 8-15 Pareto solutions tagged A/B/C."""
+    """Run TOC-seeded NSGA-II + CP-SAT repair, returning 8-15 Pareto solutions tagged A/B/C + real solve_trace."""
+    t_total_start = time.perf_counter()
     rng = np.random.default_rng(seed)
     n_tasks = len(tasks)
     proj_map = {p.project_id: p for p in projects}
@@ -260,7 +262,9 @@ def run_nsga2_optimization(
             projects, tasks, resources, {t.task_id: "normal" for t in tasks}, locked_tasks=locked_tasks
         )
         if not probe["feasible"]:
-            return {"feasible": False, "diagnosis": probe["diagnosis"], "solutions": []}
+            return {"feasible": False, "diagnosis": probe["diagnosis"], "solutions": [], "solve_trace": None}
+
+    t_toc_start = time.perf_counter()
 
     # TOC bottleneck priority base vector
     toc_priority = np.array(
@@ -307,8 +311,32 @@ def run_nsga2_optimization(
         return objs
 
     pop_objs = [eval_ind(ind) for ind in population]
+    t_toc_ms = round((time.perf_counter() - t_toc_start) * 1000.0, 1)
 
-    for _ in range(generations):
+    def _snapshot_gen(gen_idx: int, cur_objs: List[Tuple[float, float, float, float]]) -> Dict:
+        f0 = _fast_non_dominated_sort(cur_objs)[0]
+        pts_seen = set()
+        pts: List[List[float]] = []
+        for idx in sorted(f0, key=lambda i: (cur_objs[i][0], cur_objs[i][1])):
+            sig = (cur_objs[idx][0], cur_objs[idx][1])
+            if sig not in pts_seen:
+                pts_seen.add(sig)
+                pts.append([cur_objs[idx][0], cur_objs[idx][1]])
+            if len(pts) >= 15:
+                break
+        return {
+            "gen": gen_idx,
+            "best_f1": min(cur_objs[i][0] for i in f0),
+            "best_f2": min(cur_objs[i][1] for i in f0),
+            "best_f3": min(cur_objs[i][2] for i in f0),
+            "front0_size": len(pts),
+            "front0_points": pts,
+        }
+
+    generation_history: List[Dict] = [_snapshot_gen(0, pop_objs)]
+    t_nsga_start = time.perf_counter()
+
+    for gen_num in range(1, generations + 1):
         offspring: List[Tuple[np.ndarray, np.ndarray]] = []
         fronts = _fast_non_dominated_sort(pop_objs)
         rank = {}
@@ -353,8 +381,12 @@ def run_nsga2_optimization(
                 break
         population = next_pop
         pop_objs = next_objs
+        generation_history.append(_snapshot_gen(gen_num, pop_objs))
+
+    t_nsga_ms = round((time.perf_counter() - t_nsga_start) * 1000.0, 1)
 
     # Extract deduplicated Pareto front (8..15 candidates) & repair/verify with CP-SAT
+    t_cpsat_start = time.perf_counter()
     fronts = _fast_non_dominated_sort(pop_objs)
     candidate_indices: List[int] = []
     for f in fronts:
@@ -368,7 +400,8 @@ def run_nsga2_optimization(
 
     seen_sig = set()
     solutions: List[OptimizationSolution] = []
-    for idx in candidate_indices:
+    cpsat_repair_log: List[Dict] = []
+    for cand_no, idx in enumerate(candidate_indices, start=1):
         p_vec, m_vec = population[idx]
         selected_modes = {
             tasks[k].task_id: ("normal" if tasks[k].is_frozen else MODE_NAMES[int(m_vec[k]) % 3])
@@ -377,13 +410,22 @@ def run_nsga2_optimization(
         prio_map = {tasks[k].task_id: float(p_vec[k]) for k in range(n_tasks)}
 
         # CP-SAT exact repair & verification
+        t_c0 = time.perf_counter()
         rep = repair_schedule_with_cpsat(
             projects, tasks, resources, selected_modes, priority_weights=prio_map, locked_tasks=locked_tasks, time_limit_sec=0.8
         )
+        c_ms = round((time.perf_counter() - t_c0) * 1000.0, 1)
         if not rep["feasible"]:
+            cpsat_repair_log.append(
+                {"candidate_idx": cand_no, "feasible": False, "solve_ms": c_ms, "hard_violations": -1, "f1": None, "f2": None, "kept": False, "reason": "不可行"}
+            )
             continue
         sched = rep["schedule"]
-        if verify_hard_constraints(tasks, resources, sched, selected_modes):
+        viols = verify_hard_constraints(tasks, resources, sched, selected_modes)
+        if viols:
+            cpsat_repair_log.append(
+                {"candidate_idx": cand_no, "feasible": True, "solve_ms": c_ms, "hard_violations": len(viols), "f1": None, "f2": None, "kept": False, "reason": "硬约束复核未通过"}
+            )
             continue
 
         objs, c_exp, c_chg, c_pen, daily_load, scheduled_tasks = _evaluate_objectives(
@@ -391,8 +433,14 @@ def run_nsga2_optimization(
         )
         sig = (objs[0], objs[1])
         if sig in seen_sig:
+            cpsat_repair_log.append(
+                {"candidate_idx": cand_no, "feasible": True, "solve_ms": c_ms, "hard_violations": 0, "f1": objs[0], "f2": objs[1], "kept": False, "reason": "前沿坐标去重"}
+            )
             continue
         seen_sig.add(sig)
+        cpsat_repair_log.append(
+            {"candidate_idx": cand_no, "feasible": True, "solve_ms": c_ms, "hard_violations": 0, "f1": objs[0], "f2": objs[1], "kept": True, "reason": "入围前沿"}
+        )
 
         solutions.append(
             OptimizationSolution(
@@ -412,8 +460,11 @@ def run_nsga2_optimization(
         if len(solutions) >= 12:
             break
 
+    t_cpsat_ms = round((time.perf_counter() - t_cpsat_start) * 1000.0, 1)
+    t_anchor_start = time.perf_counter()
+
     if not solutions:
-        return {"feasible": False, "diagnosis": "未能找到满足全部硬约束的可行解，请适当放宽锁定条件。", "solutions": []}
+        return {"feasible": False, "diagnosis": "未能找到满足全部硬约束的可行解，请适当放宽锁定条件。", "solutions": [], "solve_trace": None}
 
     # Tag 3 Pareto anchors: Plan A (min F1), Plan B (min F2), Plan C (normalized knee point)
     sol_a = min(solutions, key=lambda s: (s.f1_weighted_delay, s.f2_total_extra_cost_wan))
@@ -454,4 +505,26 @@ def run_nsga2_optimization(
             seen_ids.add(s.solution_id)
             dedup.append(s)
 
-    return {"feasible": True, "diagnosis": None, "solutions": dedup}
+    t_anchor_ms = round((time.perf_counter() - t_anchor_start) * 1000.0, 1)
+    t_total_ms = round((time.perf_counter() - t_total_start) * 1000.0, 1)
+
+    solve_trace = {
+        "pop_size": pop_size,
+        "generations": generations,
+        "stage_timings_ms": {
+            "toc_init": t_toc_ms,
+            "nsga2_evolution": t_nsga_ms,
+            "cpsat_repair": t_cpsat_ms,
+            "anchor_tagging": t_anchor_ms,
+            "total": t_total_ms,
+        },
+        "generation_history": generation_history,
+        "cpsat_repair_log": cpsat_repair_log,
+        "ideal_point": {
+            "min_f1": min(f1_vals),
+            "min_f2": min(f2_vals),
+            "min_f3": min(f3_vals),
+        },
+    }
+
+    return {"feasible": True, "diagnosis": None, "solutions": dedup, "solve_trace": solve_trace}

@@ -290,6 +290,7 @@ def optimize_run(req: OptimizeRequest):
         "solutions": [s.model_dump() for s in solutions],
         "before_load": before_load,
         "what_if_impact": what_if_impact,
+        "solve_trace": res.get("solve_trace"),
     }
 
 
