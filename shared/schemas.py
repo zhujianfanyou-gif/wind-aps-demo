@@ -83,3 +83,149 @@ class OptimizationSolution(BaseModel):
     c_penalty_wan: float            # 残余延误违约风险成本 C违约
     scheduled_tasks: List[Dict]     # 每个任务的优化后 start, end, selected_mode, residual_delay
     daily_resource_load: Dict[str, List[float]] # 各专业每日负荷率序列（画热力图）
+
+
+# ── V3.0 R&D Business Unit (BU-1 ~ BU-7) Contracts ──────────────────────────
+
+MatchLevel = Literal["良好", "适中", "一般", "不足", "不匹配"]
+
+
+class WindParamInput(BaseModel):
+    project_id: str = "DF-2026-003"
+    project_name: str = "国家电投山东菏泽180MW混塔大风场项目"
+    turbine_platform: str = "DEW-5.0MW"
+    tower_type: Literal["钢塔", "混塔", "桁架塔", "单桩基础"] = "混塔"
+    t0_level1_day: int = 1
+    # Project vs Design boundary wind parameters
+    proj_annual_wind_speed: float = 8.4      # m/s
+    design_annual_wind_speed: float = 8.0    # m/s
+    proj_air_density: float = 1.21           # kg/m3
+    design_air_density: float = 1.225        # kg/m3
+    proj_extreme_wind_speed: float = 48.0    # m/s
+    design_extreme_wind_speed: float = 50.0  # m/s
+    turbulence_exceed_ratio: float = 0.08    # Rover (0~1)
+    turbulence_exceed_amplitude: float = 0.4 # mean(aover) (0~1)
+    history_fit_strength_ok: bool = True     # 历史最接近项目强度是否满足
+    # Load calculation workload parameters
+    t_modeling_days: float = 1.5
+    dlc_case_count: int = 1200
+    hours_per_case: float = 0.25             # 单工况耗时（核·小时）
+    parallel_cores: int = 64                 # 可用并行核数
+    t_postprocess_days: float = 1.2
+    t_review_days: float = 1.5
+    t_buffer_days: float = 0.8
+
+
+class LoadAssessmentResult(BaseModel):
+    project_id: str
+    scenario_code: str                       # 场景① ~ 场景⑤
+    scenario_desc: str
+    k_vi: float                              # 年均风速偏差率
+    k_p: float                               # 空气密度偏差率
+    k_vo: float                              # 极端风速偏差率
+    k_over: float                            # 湍流超限度 Rover * mean(aover)
+    match_level: MatchLevel
+    calc_compute_days: float                 # (N工况*t单工况)/P并行 折算天数
+    non_review_days: float                   # 不含评审总周期
+    review_days: float
+    total_days: float
+    exceeds_7d_limit: bool
+    exceeds_2d_review_limit: bool
+    load_output_day: int                     # 载荷初版输出日
+    recommendations: List[str]
+
+
+class BomPlanInput(BaseModel):
+    project_id: str = "DF-2026-003"
+    match_level: MatchLevel = "一般"
+    load_output_day: int = 8
+    safety_margin_pct: float = 4.0           # 部件强度安全余量 (%)
+    needs_third_party: bool = True
+    needs_load_update: bool = False
+    needs_design_opt: bool = True
+    is_outsourced_blade: bool = False
+    tower_type: Literal["钢塔", "混塔", "桁架塔", "单桩基础"] = "混塔"
+    tower_model_ready_day: Optional[int] = 15
+    foundation_req_day: int = 10
+    elevator_plan_day: int = 12
+    # BU-5 Other Major BOM inputs
+    t0_level2_day: int = 15
+    option_count: int = 3
+    has_multi_platform: bool = False
+    has_over_contract: bool = False
+    is_new_platform_first: bool = False
+    is_overseas: bool = False
+    special_review_increment_days: int = 5
+    turbine_count: int = 36
+    cable_route_day: int = 6
+    logo_vector_day: int = 8
+    project_confirm_days: int = 3
+    hoisting_plan_day: int = 65
+    bid_config_list_day: int = 22
+
+
+class SingleBomPlan(BaseModel):
+    bom_type: Literal["长周期部件BOM", "叶片BOM", "塔筒BOM"]
+    blocked: bool = False
+    check_mode: str
+    internal_check_days: int
+    third_party_days: int
+    load_update_days: int
+    opt_revision_days: int
+    total_duration_days: int
+    release_day: int
+    note: str = ""
+
+
+class TowerDrawingNode(BaseModel):
+    name: str
+    start_day: int
+    end_day: int
+    rule: str
+
+
+class OtherBomBatch(BaseModel):
+    batch_name: str
+    scope_summary: str
+    due_day: int
+    rule_formula: str
+
+
+class FullBomPlanResponse(BaseModel):
+    project_id: str
+    match_level: MatchLevel
+    blocked_for_redesign: bool
+    long_lead_bom: SingleBomPlan
+    blade_bom: SingleBomPlan
+    tower_bom: SingleBomPlan
+    milestone_a_day: int
+    tower_drawing_chain: List[TowerDrawingNode]
+    other_bom_scenario: str
+    other_bom_batches: List[OtherBomBatch]
+    parallel_branches: List[OtherBomBatch]
+
+
+class ComplianceCheckItem(BaseModel):
+    name: Literal["一致性校验", "完整性校验", "逻辑性校验", "可考核性校验"]
+    passed: bool
+    detail: str
+
+
+class UrgentTaskMeasure(BaseModel):
+    task_id: str
+    project_id: str
+    task_name: str
+    department: str
+    normal_days: int
+    optimized_days: int
+    compression_pct: float
+    safeguard_measure: str
+
+
+class DepartmentSignoff(BaseModel):
+    department: str
+    signed: bool = False
+    signer: str = ""
+    signed_at: Optional[str] = None
+    comment: str = ""
+

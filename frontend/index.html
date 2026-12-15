@@ -56,6 +56,7 @@
         <button class="tab-btn py-3 whitespace-nowrap" data-tab="tab2">2. 多维资源负荷热力图（齿轮组）</button>
         <button class="tab-btn py-3 whitespace-nowrap" data-tab="tab3">3. 帕累托前沿决策舱 & What-If 沙盘</button>
         <button class="tab-btn py-3 whitespace-nowrap" data-tab="tab4">4. 交互式防呆甘特图 & V1.0 基线发布</button>
+        <button class="tab-btn py-3 whitespace-nowrap text-blue-700 font-semibold" data-tab="tab5">5. 研发全流程计算引擎（BU-1～BU-7）</button>
       </div>
     </nav>
   </header>
@@ -178,6 +179,57 @@
       </div>
       <div id="ganttContainer"></div>
     </section>
+
+    <!-- Tab 5: 研发全流程计算引擎（BU-1 ~ BU-7） -->
+    <section id="tab5" class="tab-panel hidden space-y-4">
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="font-bold text-sm text-slate-800">BU-1～BU-5 研发全流程参数推演工作台（风参匹配 → 16档BOM → 里程碑A → 四批次与并行支线）</h2>
+            <p class="text-xs text-slate-500">修改任意风参、安全余量、第三方校核、塔型或机组台数，实时重新计算全流程期量</p>
+          </div>
+          <button id="btnRunRdCalc" class="px-4 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold shadow">
+            ⚡ 实时推演 BU-1～BU-5
+          </button>
+        </div>
+        <div class="grid grid-cols-2 md:grid-cols-6 gap-2 text-xs">
+          <label class="block">工程号<input id="rdProjId" value="DF-2026-003" class="mt-0.5 w-full border rounded px-2 py-1" /></label>
+          <label class="block">塔型<select id="rdTowerType" class="mt-0.5 w-full border rounded px-2 py-1"><option value="混塔" selected>混塔</option><option value="钢塔">钢塔</option><option value="桁架塔">桁架塔</option><option value="单桩基础">单桩基础</option></select></label>
+          <label class="block">年均风速(m/s)<input id="rdProjWind" type="number" step="0.1" value="8.4" class="mt-0.5 w-full border rounded px-2 py-1" /></label>
+          <label class="block">设计边界风速<input id="rdDesignWind" type="number" step="0.1" value="8.0" class="mt-0.5 w-full border rounded px-2 py-1" /></label>
+          <label class="block">空气密度<input id="rdProjRho" type="number" step="0.01" value="1.21" class="mt-0.5 w-full border rounded px-2 py-1" /></label>
+          <label class="block">极端风速(m/s)<input id="rdProjVext" type="number" step="0.5" value="48.0" class="mt-0.5 w-full border rounded px-2 py-1" /></label>
+          <label class="block">湍流超限率Rover<input id="rdRover" type="number" step="0.02" value="0.08" class="mt-0.5 w-full border rounded px-2 py-1" /></label>
+          <label class="block">超限幅度aover<input id="rdAover" type="number" step="0.05" value="0.4" class="mt-0.5 w-full border rounded px-2 py-1" /></label>
+          <label class="block">DLC工况数<input id="rdDlcCount" type="number" value="1200" class="mt-0.5 w-full border rounded px-2 py-1" /></label>
+          <label class="block">并行核数<input id="rdCores" type="number" value="64" class="mt-0.5 w-full border rounded px-2 py-1" /></label>
+          <label class="block">强度余量(%)<input id="rdMargin" type="number" step="0.5" value="4.0" class="mt-0.5 w-full border rounded px-2 py-1" /></label>
+          <label class="block">机组台数N<input id="rdTurbineCount" type="number" value="36" class="mt-0.5 w-full border rounded px-2 py-1" /></label>
+          <label class="block">混塔模型到位日<input id="rdTowerModelDay" type="number" value="15" class="mt-0.5 w-full border rounded px-2 py-1" /></label>
+          <label class="block">选配数量<input id="rdOptionCount" type="number" value="3" class="mt-0.5 w-full border rounded px-2 py-1" /></label>
+          <label class="flex items-center gap-1.5 pt-4"><input id="rdThirdParty" type="checkbox" checked />需第三方校核</label>
+          <label class="flex items-center gap-1.5 pt-4"><input id="rdLoadUpdate" type="checkbox" />需更新载荷</label>
+          <label class="flex items-center gap-1.5 pt-4"><input id="rdDesignOpt" type="checkbox" checked />需优化改图</label>
+          <label class="flex items-center gap-1.5 pt-4"><input id="rdOutsourcedBlade" type="checkbox" />外购叶片(+5d)</label>
+          <label class="flex items-center gap-1.5"><input id="rdOverseas" type="checkbox" />海外项目</label>
+          <label class="flex items-center gap-1.5"><input id="rdOverContract" type="checkbox" />超合同需求</label>
+        </div>
+      </div>
+
+      <div id="rdLoadOutput" class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 text-xs"></div>
+      <div id="rdBomOutput" class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 text-xs"></div>
+
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="font-bold text-sm text-slate-800">BU-7 终版合规四项自检 & 跨专业会签闭环</h3>
+          <div class="flex gap-2">
+            <button id="btnRunCompliance" class="px-3 py-1 rounded border border-slate-300 text-xs hover:bg-slate-50">刷新合规自检</button>
+            <button id="btnSignAllDepts" class="px-3 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold">✓ 一键完成9方联签</button>
+          </div>
+        </div>
+        <div id="rdComplianceOutput"></div>
+      </div>
+    </section>
   </main>
 
   <!-- 右侧根因溯源抽屉 -->
@@ -211,6 +263,7 @@
     import { api } from "./js/api_client.js";
     import { renderResourceHeatmap, renderParetoChart, resizeCharts } from "./js/charts.js";
     import { renderGanttChart } from "./js/gantt.js";
+    import { initRdWorkflowTab } from "./js/rd_workflow.js";
 
     const store = {
       includeWhatIf: false,
@@ -584,6 +637,7 @@
     });
 
     loadInitialData().catch((e) => showToast(e.message, "error"));
+    initRdWorkflowTab(() => store.selectedSolutionId, showToast);
   </script>
 </body>
 </html>

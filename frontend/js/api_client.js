@@ -61,4 +61,27 @@ export const api = {
   getExportUrl(solutionId) {
     return `${API_BASE}/api/export/decision_table?solution_id=${encodeURIComponent(solutionId)}`;
   },
+  assessWindLoad(payload) {
+    return request("/api/rd/load_assess", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
+  computeBomPlans(payload) {
+    return request("/api/rd/bom_plans", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
+  finalComplianceCheck(solutionId = "sol_C") {
+    return request(`/api/rd/final_compliance_check?solution_id=${encodeURIComponent(solutionId)}`, {
+      method: "POST",
+    });
+  },
+  submitSignoff(payload) {
+    return request("/api/rd/signoff", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
 };

@@ -17,13 +17,26 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from backend.optimizer.nsga2_engine import run_nsga2_optimization
+from backend.rd_flow.bom_calculators import calculate_core_bom_plans
+from backend.rd_flow.final_governance import init_signoffs, record_signoff, run_final_compliance_check
+from backend.rd_flow.load_assessment import assess_wind_load_plan
+from backend.rd_flow.other_bom_scheduler import schedule_other_major_boms
 from backend.rules.root_cause import generate_expedite_list, trace_root_causes
 from backend.rules.schedule_rules import (
     compute_daily_resource_load,
     evaluate_deviations,
     run_deterministic_schedule,
 )
-from shared.schemas import OptimizationSolution, ProjectInfo, ResourceCapacity, TaskNode
+from shared.schemas import (
+    BomPlanInput,
+    DepartmentSignoff,
+    FullBomPlanResponse,
+    OptimizationSolution,
+    ProjectInfo,
+    ResourceCapacity,
+    TaskNode,
+    WindParamInput,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 DATASET_PATH = ROOT / "data" / "wind_demo_dataset.json"
@@ -60,6 +73,13 @@ class BaselineApproveRequest(BaseModel):
     comment: str = "同意采用推荐平衡方案并冻结发布 V1.0 基线"
 
 
+class SignoffRequest(BaseModel):
+    department: str
+    signer: str = ""
+    comment: str = "确认本专业终版节点与保底措施"
+    sign_all: bool = False
+
+
 class AppState:
     def __init__(self) -> None:
         self.all_projects: List[ProjectInfo] = []
@@ -71,6 +91,7 @@ class AppState:
         self.baseline_status: str = "草稿态"
         self.baseline_record: Optional[Dict[str, Any]] = None
         self.audit_log: List[Dict[str, Any]] = []
+        self.signoffs: List[DepartmentSignoff] = init_signoffs()
         self.reload()
 
     def reload(self) -> None:
@@ -85,6 +106,7 @@ class AppState:
         self.baseline_status = "草稿态"
         self.baseline_record = None
         self.audit_log = []
+        self.signoffs = init_signoffs()
 
     def get_active_subset(self, include_what_if: bool = False):
         if include_what_if:
@@ -465,6 +487,51 @@ def export_decision_table(solution_id: str = Query(default="sol_C")):
         media_type="text/csv; charset=utf-8",
         headers={"Content-Disposition": f"attachment; filename*=UTF-8''{filename}"},
     )
+
+
+# ── V3.0 R&D Business Unit (BU-1 ~ BU-7) Endpoints ──────────────────────────
+
+@app.post("/api/rd/load_assess")
+def rd_load_assess(req: WindParamInput):
+    return assess_wind_load_plan(req).model_dump()
+
+
+@app.post("/api/rd/bom_plans")
+def rd_bom_plans(req: BomPlanInput):
+    long_lead, blade_bom, tower_bom, milestone_a, drawing_chain = calculate_core_bom_plans(req)
+    scenario, batches, parallel_branches = schedule_other_major_boms(req)
+    resp = FullBomPlanResponse(
+        project_id=req.project_id,
+        match_level=req.match_level,
+        blocked_for_redesign=(req.match_level == "不匹配"),
+        long_lead_bom=long_lead,
+        blade_bom=blade_bom,
+        tower_bom=tower_bom,
+        milestone_a_day=milestone_a,
+        tower_drawing_chain=drawing_chain,
+        other_bom_scenario=scenario,
+        other_bom_batches=batches,
+        parallel_branches=parallel_branches,
+    )
+    return resp.model_dump()
+
+
+@app.post("/api/rd/final_compliance_check")
+def rd_final_compliance_check(solution_id: str = Query(default="sol_C")):
+    active_projects, active_tasks = state.get_active_subset(state.last_include_what_if)
+    sol = state.solutions.get(solution_id) or (next(iter(state.solutions.values()), None))
+    return run_final_compliance_check(active_projects, active_tasks, sol, state.signoffs)
+
+
+@app.post("/api/rd/signoff")
+def rd_signoff(req: SignoffRequest):
+    if req.sign_all:
+        for s in state.signoffs:
+            if not s.signed:
+                record_signoff(state.signoffs, s.department, req.signer or f"{s.department}室负责人", req.comment)
+    else:
+        record_signoff(state.signoffs, req.department, req.signer, req.comment)
+    return {"signoffs": [s.model_dump() for s in state.signoffs]}
 
 
 if FRONTEND_DIR.exists():
