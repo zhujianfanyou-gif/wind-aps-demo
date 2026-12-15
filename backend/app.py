@@ -66,6 +66,7 @@ class AppState:
         self.resources: List[ResourceCapacity] = []
         self.all_tasks: List[TaskNode] = []
         self.solutions: Dict[str, OptimizationSolution] = {}
+        self.base_sol_c_cache: Optional[OptimizationSolution] = None
         self.last_include_what_if: bool = False
         self.baseline_status: str = "草稿态"
         self.baseline_record: Optional[Dict[str, Any]] = None
@@ -79,6 +80,7 @@ class AppState:
         raw_tasks = [TaskNode(**t) for t in raw["tasks"]]
         self.all_tasks = run_deterministic_schedule(self.all_projects, raw_tasks)
         self.solutions = {}
+        self.base_sol_c_cache = None
         self.last_include_what_if = False
         self.baseline_status = "草稿态"
         self.baseline_record = None
@@ -221,17 +223,22 @@ def optimize_run(req: OptimizeRequest):
     solutions: List[OptimizationSolution] = res["solutions"]
     state.solutions = {s.solution_id: s for s in solutions}
     state.last_include_what_if = req.include_what_if_offshore
+    if not req.include_what_if_offshore:
+        state.base_sol_c_cache = next((s for s in solutions if s.solution_id == "sol_C"), solutions[0])
 
     what_if_impact = None
     if req.include_what_if_offshore:
-        base_projs, base_tasks = state.get_active_subset(False)
-        base_res = run_nsga2_optimization(base_projs, base_tasks, state.resources, pop_size=18, generations=15)
+        base_sol_c = state.base_sol_c_cache
+        if base_sol_c is None:
+            base_projs, base_tasks = state.get_active_subset(False)
+            base_res = run_nsga2_optimization(base_projs, base_tasks, state.resources, pop_size=18, generations=15)
+            base_sol_c = (
+                next((s for s in base_res["solutions"] if s.solution_id == "sol_C"), base_res["solutions"][0])
+                if base_res["feasible"] and base_res["solutions"]
+                else None
+            )
+            state.base_sol_c_cache = base_sol_c
         sol_c_new = next((s for s in solutions if s.solution_id == "sol_C"), solutions[0])
-        base_sol_c = (
-            next((s for s in base_res["solutions"] if s.solution_id == "sol_C"), base_res["solutions"][0])
-            if base_res["feasible"] and base_res["solutions"]
-            else None
-        )
         added_cost = round(sol_c_new.f2_total_extra_cost_wan - (base_sol_c.f2_total_extra_cost_wan if base_sol_c else 0.0), 2)
         affected = []
         if base_sol_c:
@@ -335,12 +342,25 @@ def validate_drag(req: ValidateDragRequest):
             break
 
     valid = len(warnings) == 0
+    updated_load = None
     if valid:
         target_st["start"] = new_start
         target_st["end"] = new_end
         target_st["residual_delay"] = max(0, new_end - t.baseline_due_day)
+        sched_override = {st["task_id"]: (st["start"], st["end"]) for st in sol.scheduled_tasks}
+        modes_override = {st["task_id"]: st["selected_mode"] for st in sol.scheduled_tasks}
+        updated_load = compute_daily_resource_load(
+            active_tasks, state.resources, horizon=30, selected_modes=modes_override, schedule_override=sched_override
+        )
+        sol.daily_resource_load = updated_load
 
-    return {"valid": valid, "warnings": warnings, "new_start": new_start, "new_end": new_end}
+    return {
+        "valid": valid,
+        "warnings": warnings,
+        "new_start": new_start,
+        "new_end": new_end,
+        "daily_resource_load": updated_load,
+    }
 
 
 @app.post("/api/baseline/approve")

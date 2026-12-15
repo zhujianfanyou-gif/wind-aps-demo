@@ -88,7 +88,14 @@ def trace_root_causes(
 
         task = task_map[dev.task_id]
         chain = _trace_upstream_chain(dev.task_id, task_map, dev_map)
-        blocker = chain[-1] if chain else task
+        # Pick the most severe upstream blocker (prefer external input or highest delta_t)
+        blocker = max(
+            chain,
+            key=lambda n: (
+                1 if (n.external_input_day is not None and n.external_input_day >= 12) else 0,
+                dev_map[n.task_id].delta_t if n.task_id in dev_map else 0,
+            ),
+        ) if chain else task
         proj = proj_map.get(task.project_id)
 
         # Priority 1: External input delay on self or upstream

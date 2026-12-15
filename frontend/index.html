@@ -419,6 +419,9 @@
               target.start = res.new_start;
               target.end = res.new_end;
             }
+            if (res.daily_resource_load) {
+              sol.daily_resource_load = res.daily_resource_load;
+            }
             showToast(`微调通过：${taskId} 已调整至 D${res.new_start}~D${res.new_end}`, "success");
             refreshGanttView();
           }
