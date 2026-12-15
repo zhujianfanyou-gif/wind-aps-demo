@@ -1,0 +1,3029 @@
+{
+  "projects": [
+    {
+      "project_id": "DF-2026-001",
+      "project_name": "华润内蒙古苏尼特150MW陆上常规项目",
+      "turbine_platform": "DEW-5.0MW",
+      "tower_type": "钢塔",
+      "turbine_count": 30,
+      "is_overseas": false,
+      "has_over_contract": false,
+      "is_what_if_candidate": false,
+      "importance_weight": 2.0,
+      "contract_value_wan": 32000.0,
+      "daily_penalty_rate": 0.0003,
+      "t0_level1_day": 1,
+      "t0_level2_day": 14,
+      "delivery_deadlines": {
+        "叶片": 68,
+        "塔筒": 62,
+        "锚栓": 52,
+        "整机": 78
+      }
+    },
+    {
+      "project_id": "DF-2026-002",
+      "project_name": "华能云南大理100MW高湍流复杂山地项目",
+      "turbine_platform": "DEW-5.0MW",
+      "tower_type": "钢塔",
+      "turbine_count": 20,
+      "is_overseas": false,
+      "has_over_contract": false,
+      "is_what_if_candidate": false,
+      "importance_weight": 3.5,
+      "contract_value_wan": 24000.0,
+      "daily_penalty_rate": 0.0004,
+      "t0_level1_day": 1,
+      "t0_level2_day": 16,
+      "delivery_deadlines": {
+        "叶片": 62,
+        "塔筒": 58,
+        "锚栓": 48,
+        "整机": 72
+      }
+    },
+    {
+      "project_id": "DF-2026-003",
+      "project_name": "国家电投山东菏泽180MW混塔大风场项目",
+      "turbine_platform": "DEW-5.0MW",
+      "tower_type": "混塔",
+      "turbine_count": 36,
+      "is_overseas": false,
+      "has_over_contract": false,
+      "is_what_if_candidate": false,
+      "importance_weight": 4.0,
+      "contract_value_wan": 41000.0,
+      "daily_penalty_rate": 0.0005,
+      "t0_level1_day": 1,
+      "t0_level2_day": 15,
+      "delivery_deadlines": {
+        "叶片": 65,
+        "塔筒": 55,
+        "锚栓": 46,
+        "整机": 74
+      }
+    },
+    {
+      "project_id": "DF-2026-004",
+      "project_name": "三峡福建近海200MW海上风电项目",
+      "turbine_platform": "DEW-10MW-Offshore",
+      "tower_type": "单桩基础",
+      "turbine_count": 20,
+      "is_overseas": false,
+      "has_over_contract": true,
+      "is_what_if_candidate": true,
+      "importance_weight": 5.0,
+      "contract_value_wan": 75000.0,
+      "daily_penalty_rate": 0.0005,
+      "t0_level1_day": 4,
+      "t0_level2_day": 18,
+      "delivery_deadlines": {
+        "叶片": 60,
+        "塔筒": 56,
+        "锚栓": 45,
+        "整机": 70
+      }
+    },
+    {
+      "project_id": "DF-2026-005",
+      "project_name": "乌兹别克斯坦海外风电120MW项目",
+      "turbine_platform": "DEW-5.0MW",
+      "tower_type": "钢塔",
+      "turbine_count": 24,
+      "is_overseas": true,
+      "has_over_contract": true,
+      "is_what_if_candidate": false,
+      "importance_weight": 3.0,
+      "contract_value_wan": 30000.0,
+      "daily_penalty_rate": 0.0004,
+      "t0_level1_day": 2,
+      "t0_level2_day": 15,
+      "delivery_deadlines": {
+        "叶片": 68,
+        "塔筒": 62,
+        "锚栓": 52,
+        "整机": 78
+      }
+    }
+  ],
+  "resources": [
+    {
+      "department": "风能",
+      "regular_hours_per_day": 16.0,
+      "max_overtime_hours_per_day": 8.0,
+      "max_compute_cores": 128,
+      "hourly_overtime_cost_wan": 0.18
+    },
+    {
+      "department": "塔架",
+      "regular_hours_per_day": 24.0,
+      "max_overtime_hours_per_day": 8.0,
+      "max_compute_cores": 64,
+      "hourly_overtime_cost_wan": 0.15
+    },
+    {
+      "department": "机械",
+      "regular_hours_per_day": 24.0,
+      "max_overtime_hours_per_day": 8.0,
+      "max_compute_cores": 0,
+      "hourly_overtime_cost_wan": 0.14
+    },
+    {
+      "department": "叶片",
+      "regular_hours_per_day": 20.0,
+      "max_overtime_hours_per_day": 8.0,
+      "max_compute_cores": 0,
+      "hourly_overtime_cost_wan": 0.15
+    },
+    {
+      "department": "控制",
+      "regular_hours_per_day": 24.0,
+      "max_overtime_hours_per_day": 8.0,
+      "max_compute_cores": 0,
+      "hourly_overtime_cost_wan": 0.14
+    },
+    {
+      "department": "电气",
+      "regular_hours_per_day": 24.0,
+      "max_overtime_hours_per_day": 8.0,
+      "max_compute_cores": 0,
+      "hourly_overtime_cost_wan": 0.14
+    },
+    {
+      "department": "智慧",
+      "regular_hours_per_day": 16.0,
+      "max_overtime_hours_per_day": 8.0,
+      "max_compute_cores": 0,
+      "hourly_overtime_cost_wan": 0.14
+    },
+    {
+      "department": "工艺",
+      "regular_hours_per_day": 20.0,
+      "max_overtime_hours_per_day": 8.0,
+      "max_compute_cores": 0,
+      "hourly_overtime_cost_wan": 0.12
+    }
+  ],
+  "tasks": [
+    {
+      "task_id": "DF-2026-001_T01",
+      "project_id": "DF-2026-001",
+      "wbs_code": "S1-一启配置冻结",
+      "task_name": "一级启动会纪要与技术配置冻结",
+      "stage": "主线-一启",
+      "department": "机械",
+      "dependency_type": "顺序依赖项",
+      "predecessors": [],
+      "external_input_day": null,
+      "external_input_name": null,
+      "min_physical_days": 2,
+      "supply_lead_days": 0,
+      "baseline_due_day": 5,
+      "planned_start": 1,
+      "planned_end": 4,
+      "is_critical": true,
+      "is_frozen": true,
+      "modes": [
+        {
+          "mode_id": "normal",
+          "duration_days": 3,
+          "man_hours_per_day": 6.0,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 0.0
+        },
+        {
+          "mode_id": "parallel",
+          "duration_days": 2,
+          "man_hours_per_day": 6.6,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 3.0
+        },
+        {
+          "mode_id": "expedite",
+          "duration_days": 2,
+          "man_hours_per_day": 7.5,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 6.0
+        }
+      ]
+    },
+    {
+      "task_id": "DF-2026-001_T02",
+      "project_id": "DF-2026-001",
+      "wbs_code": "S2-载荷输出",
+      "task_name": "风能整机DLC载荷仿真与输出",
+      "stage": "主线-一启",
+      "department": "风能",
+      "dependency_type": "顺序依赖项",
+      "predecessors": [
+        "DF-2026-001_T01"
+      ],
+      "external_input_day": null,
+      "external_input_name": null,
+      "min_physical_days": 5,
+      "supply_lead_days": 25,
+      "baseline_due_day": 14,
+      "planned_start": 4,
+      "planned_end": 11,
+      "is_critical": true,
+      "is_frozen": false,
+      "modes": [
+        {
+          "mode_id": "normal",
+          "duration_days": 7,
+          "man_hours_per_day": 6.0,
+          "compute_cores_needed": 48,
+          "extra_cost_wan": 0.0
+        },
+        {
+          "mode_id": "parallel",
+          "duration_days": 5,
+          "man_hours_per_day": 6.6,
+          "compute_cores_needed": 48,
+          "extra_cost_wan": 4.5
+        },
+        {
+          "mode_id": "expedite",
+          "duration_days": 5,
+          "man_hours_per_day": 7.5,
+          "compute_cores_needed": 36,
+          "extra_cost_wan": 10.5
+        }
+      ]
+    },
+    {
+      "task_id": "DF-2026-001_T03",
+      "project_id": "DF-2026-001",
+      "wbs_code": "S2-基础载荷与锚栓BOM",
+      "task_name": "基础载荷报告与锚栓组件BOM发布",
+      "stage": "主线-基础塔筒",
+      "department": "塔架",
+      "dependency_type": "顺序依赖项",
+      "predecessors": [
+        "DF-2026-001_T02"
+      ],
+      "external_input_day": null,
+      "external_input_name": null,
+      "min_physical_days": 3,
+      "supply_lead_days": 22,
+      "baseline_due_day": 19,
+      "planned_start": 11,
+      "planned_end": 16,
+      "is_critical": true,
+      "is_frozen": false,
+      "modes": [
+        {
+          "mode_id": "normal",
+          "duration_days": 5,
+          "man_hours_per_day": 8.0,
+          "compute_cores_needed": 24,
+          "extra_cost_wan": 0.0
+        },
+        {
+          "mode_id": "parallel",
+          "duration_days": 4,
+          "man_hours_per_day": 8.8,
+          "compute_cores_needed": 24,
+          "extra_cost_wan": 3.5
+        },
+        {
+          "mode_id": "expedite",
+          "duration_days": 3,
+          "man_hours_per_day": 10.0,
+          "compute_cores_needed": 18,
+          "extra_cost_wan": 7.5
+        }
+      ]
+    },
+    {
+      "task_id": "DF-2026-001_T04",
+      "project_id": "DF-2026-001",
+      "wbs_code": "S3-塔筒筒体图",
+      "task_name": "钢塔筒体生产图纸发布",
+      "stage": "主线-基础塔筒",
+      "department": "塔架",
+      "dependency_type": "顺序依赖项",
+      "predecessors": [
+        "DF-2026-001_T03"
+      ],
+      "external_input_day": null,
+      "external_input_name": null,
+      "min_physical_days": 4,
+      "supply_lead_days": 30,
+      "baseline_due_day": 25,
+      "planned_start": 16,
+      "planned_end": 21,
+      "is_critical": true,
+      "is_frozen": false,
+      "modes": [
+        {
+          "mode_id": "normal",
+          "duration_days": 5,
+          "man_hours_per_day": 8.0,
+          "compute_cores_needed": 24,
+          "extra_cost_wan": 0.0
+        },
+        {
+          "mode_id": "parallel",
+          "duration_days": 4,
+          "man_hours_per_day": 8.8,
+          "compute_cores_needed": 24,
+          "extra_cost_wan": 4.0
+        },
+        {
+          "mode_id": "expedite",
+          "duration_days": 4,
+          "man_hours_per_day": 10.0,
+          "compute_cores_needed": 18,
+          "extra_cost_wan": 8.5
+        }
+      ]
+    },
+    {
+      "task_id": "DF-2026-001_T05",
+      "project_id": "DF-2026-001",
+      "wbs_code": "S2-第三方载荷校核",
+      "task_name": "内部载荷复核与归档",
+      "stage": "主线-一启",
+      "department": "风能",
+      "dependency_type": "顺序依赖项",
+      "predecessors": [
+        "DF-2026-001_T02"
+      ],
+      "external_input_day": null,
+      "external_input_name": null,
+      "min_physical_days": 4,
+      "supply_lead_days": 0,
+      "baseline_due_day": 20,
+      "planned_start": 11,
+      "planned_end": 17,
+      "is_critical": true,
+      "is_frozen": false,
+      "modes": [
+        {
+          "mode_id": "normal",
+          "duration_days": 6,
+          "man_hours_per_day": 4.0,
+          "compute_cores_needed": 16,
+          "extra_cost_wan": 0.0
+        },
+        {
+          "mode_id": "parallel",
+          "duration_days": 4,
+          "man_hours_per_day": 4.4,
+          "compute_cores_needed": 16,
+          "extra_cost_wan": 5.0
+        },
+        {
+          "mode_id": "expedite",
+          "duration_days": 4,
+          "man_hours_per_day": 5.0,
+          "compute_cores_needed": 12,
+          "extra_cost_wan": 12.0
+        }
+      ]
+    },
+    {
+      "task_id": "DF-2026-001_T06",
+      "project_id": "DF-2026-001",
+      "wbs_code": "S2-长周期BOM定版",
+      "task_name": "主轴承/齿轮箱/发电机长周期BOM定版",
+      "stage": "主线-二启主要BOM",
+      "department": "机械",
+      "dependency_type": "顺序依赖项",
+      "predecessors": [
+        "DF-2026-001_T02"
+      ],
+      "external_input_day": null,
+      "external_input_name": null,
+      "min_physical_days": 2,
+      "supply_lead_days": 28,
+      "baseline_due_day": 18,
+      "planned_start": 11,
+      "planned_end": 15,
+      "is_critical": true,
+      "is_frozen": false,
+      "modes": [
+        {
+          "mode_id": "normal",
+          "duration_days": 4,
+          "man_hours_per_day": 6.0,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 0.0
+        },
+        {
+          "mode_id": "parallel",
+          "duration_days": 3,
+          "man_hours_per_day": 6.6,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 3.5
+        },
+        {
+          "mode_id": "expedite",
+          "duration_days": 2,
+          "man_hours_per_day": 7.5,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 7.0
+        }
+      ]
+    },
+    {
+      "task_id": "DF-2026-001_T07",
+      "project_id": "DF-2026-001",
+      "wbs_code": "S3-叶片BOM发布",
+      "task_name": "叶片气动结构适配与BOM发布",
+      "stage": "主线-二启主要BOM",
+      "department": "叶片",
+      "dependency_type": "顺序依赖项",
+      "predecessors": [
+        "DF-2026-001_T02"
+      ],
+      "external_input_day": null,
+      "external_input_name": null,
+      "min_physical_days": 3,
+      "supply_lead_days": 32,
+      "baseline_due_day": 20,
+      "planned_start": 11,
+      "planned_end": 16,
+      "is_critical": false,
+      "is_frozen": false,
+      "modes": [
+        {
+          "mode_id": "normal",
+          "duration_days": 5,
+          "man_hours_per_day": 6.0,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 0.0
+        },
+        {
+          "mode_id": "parallel",
+          "duration_days": 4,
+          "man_hours_per_day": 6.6,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 3.5
+        },
+        {
+          "mode_id": "expedite",
+          "duration_days": 3,
+          "man_hours_per_day": 7.5,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 7.5
+        }
+      ]
+    },
+    {
+      "task_id": "DF-2026-001_T08",
+      "project_id": "DF-2026-001",
+      "wbs_code": "S3-电梯附件定标",
+      "task_name": "塔筒免爬器/电梯及附件接口定标",
+      "stage": "主线-电梯附件",
+      "department": "机械",
+      "dependency_type": "顺序依赖项",
+      "predecessors": [
+        "DF-2026-001_T03"
+      ],
+      "external_input_day": null,
+      "external_input_name": null,
+      "min_physical_days": 3,
+      "supply_lead_days": 18,
+      "baseline_due_day": 24,
+      "planned_start": 16,
+      "planned_end": 21,
+      "is_critical": false,
+      "is_frozen": false,
+      "modes": [
+        {
+          "mode_id": "normal",
+          "duration_days": 5,
+          "man_hours_per_day": 5.0,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 0.0
+        },
+        {
+          "mode_id": "parallel",
+          "duration_days": 4,
+          "man_hours_per_day": 5.5,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 3.0
+        },
+        {
+          "mode_id": "expedite",
+          "duration_days": 3,
+          "man_hours_per_day": 6.2,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 6.0
+        }
+      ]
+    },
+    {
+      "task_id": "DF-2026-001_T09",
+      "project_id": "DF-2026-001",
+      "wbs_code": "S4-二启主要BOM",
+      "task_name": "二级启动会主要部件BOM发布",
+      "stage": "主线-二启主要BOM",
+      "department": "机械",
+      "dependency_type": "顺序依赖项",
+      "predecessors": [
+        "DF-2026-001_T06",
+        "DF-2026-001_T08"
+      ],
+      "external_input_day": null,
+      "external_input_name": null,
+      "min_physical_days": 4,
+      "supply_lead_days": 24,
+      "baseline_due_day": 25,
+      "planned_start": 15,
+      "planned_end": 21,
+      "is_critical": true,
+      "is_frozen": false,
+      "modes": [
+        {
+          "mode_id": "normal",
+          "duration_days": 6,
+          "man_hours_per_day": 8.0,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 0.0
+        },
+        {
+          "mode_id": "parallel",
+          "duration_days": 4,
+          "man_hours_per_day": 8.8,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 4.5
+        },
+        {
+          "mode_id": "expedite",
+          "duration_days": 4,
+          "man_hours_per_day": 10.0,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 8.5
+        }
+      ]
+    },
+    {
+      "task_id": "DF-2026-001_T10",
+      "project_id": "DF-2026-001",
+      "wbs_code": "P1-控制策略适配",
+      "task_name": "控制策略与并网导则仿真适配",
+      "stage": "并行支线",
+      "department": "控制",
+      "dependency_type": "顺序依赖项",
+      "predecessors": [
+        "DF-2026-001_T02"
+      ],
+      "external_input_day": null,
+      "external_input_name": null,
+      "min_physical_days": 3,
+      "supply_lead_days": 0,
+      "baseline_due_day": 19,
+      "planned_start": 11,
+      "planned_end": 16,
+      "is_critical": false,
+      "is_frozen": false,
+      "modes": [
+        {
+          "mode_id": "normal",
+          "duration_days": 5,
+          "man_hours_per_day": 6.0,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 0.0
+        },
+        {
+          "mode_id": "parallel",
+          "duration_days": 3,
+          "man_hours_per_day": 6.6,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 3.5
+        },
+        {
+          "mode_id": "expedite",
+          "duration_days": 3,
+          "man_hours_per_day": 7.5,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 7.0
+        }
+      ]
+    },
+    {
+      "task_id": "DF-2026-001_T11",
+      "project_id": "DF-2026-001",
+      "wbs_code": "P2-电气一次图纸",
+      "task_name": "电气柜体与并网接口图纸",
+      "stage": "并行支线",
+      "department": "电气",
+      "dependency_type": "顺序依赖项",
+      "predecessors": [
+        "DF-2026-001_T06"
+      ],
+      "external_input_day": null,
+      "external_input_name": null,
+      "min_physical_days": 3,
+      "supply_lead_days": 15,
+      "baseline_due_day": 23,
+      "planned_start": 15,
+      "planned_end": 20,
+      "is_critical": false,
+      "is_frozen": false,
+      "modes": [
+        {
+          "mode_id": "normal",
+          "duration_days": 5,
+          "man_hours_per_day": 6.0,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 0.0
+        },
+        {
+          "mode_id": "parallel",
+          "duration_days": 4,
+          "man_hours_per_day": 6.6,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 3.0
+        },
+        {
+          "mode_id": "expedite",
+          "duration_days": 3,
+          "man_hours_per_day": 7.5,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 6.5
+        }
+      ]
+    },
+    {
+      "task_id": "DF-2026-001_T12",
+      "project_id": "DF-2026-001",
+      "wbs_code": "P4-风场通讯图",
+      "task_name": "风场通讯图初版与SCADA点表",
+      "stage": "并行支线",
+      "department": "智慧",
+      "dependency_type": "外部触发并行项",
+      "predecessors": [
+        "DF-2026-001_T01"
+      ],
+      "external_input_day": 5,
+      "external_input_name": "光缆路由图",
+      "min_physical_days": 5,
+      "supply_lead_days": 0,
+      "baseline_due_day": 16,
+      "planned_start": 5,
+      "planned_end": 12,
+      "is_critical": false,
+      "is_frozen": false,
+      "modes": [
+        {
+          "mode_id": "normal",
+          "duration_days": 7,
+          "man_hours_per_day": 5.0,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 0.0
+        },
+        {
+          "mode_id": "parallel",
+          "duration_days": 6,
+          "man_hours_per_day": 5.5,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 3.0
+        },
+        {
+          "mode_id": "expedite",
+          "duration_days": 5,
+          "man_hours_per_day": 6.2,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 6.0
+        }
+      ]
+    },
+    {
+      "task_id": "DF-2026-001_T13",
+      "project_id": "DF-2026-001",
+      "wbs_code": "P5-工艺总装方案",
+      "task_name": "机舱总装工艺与发运包装方案",
+      "stage": "并行支线",
+      "department": "工艺",
+      "dependency_type": "顺序依赖项",
+      "predecessors": [
+        "DF-2026-001_T04",
+        "DF-2026-001_T09"
+      ],
+      "external_input_day": null,
+      "external_input_name": null,
+      "min_physical_days": 2,
+      "supply_lead_days": 12,
+      "baseline_due_day": 29,
+      "planned_start": 21,
+      "planned_end": 25,
+      "is_critical": true,
+      "is_frozen": false,
+      "modes": [
+        {
+          "mode_id": "normal",
+          "duration_days": 4,
+          "man_hours_per_day": 6.0,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 0.0
+        },
+        {
+          "mode_id": "parallel",
+          "duration_days": 3,
+          "man_hours_per_day": 6.6,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 3.0
+        },
+        {
+          "mode_id": "expedite",
+          "duration_days": 2,
+          "man_hours_per_day": 7.5,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 6.0
+        }
+      ]
+    },
+    {
+      "task_id": "DF-2026-002_T01",
+      "project_id": "DF-2026-002",
+      "wbs_code": "S1-一启配置冻结",
+      "task_name": "一级启动会纪要与技术配置冻结",
+      "stage": "主线-一启",
+      "department": "机械",
+      "dependency_type": "顺序依赖项",
+      "predecessors": [],
+      "external_input_day": null,
+      "external_input_name": null,
+      "min_physical_days": 2,
+      "supply_lead_days": 0,
+      "baseline_due_day": 5,
+      "planned_start": 1,
+      "planned_end": 4,
+      "is_critical": true,
+      "is_frozen": true,
+      "modes": [
+        {
+          "mode_id": "normal",
+          "duration_days": 3,
+          "man_hours_per_day": 6.0,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 0.0
+        },
+        {
+          "mode_id": "parallel",
+          "duration_days": 2,
+          "man_hours_per_day": 6.6,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 3.0
+        },
+        {
+          "mode_id": "expedite",
+          "duration_days": 2,
+          "man_hours_per_day": 7.5,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 6.0
+        }
+      ]
+    },
+    {
+      "task_id": "DF-2026-002_T02",
+      "project_id": "DF-2026-002",
+      "wbs_code": "S2-载荷输出",
+      "task_name": "风能整机DLC载荷仿真与输出(高湍流复杂山地)",
+      "stage": "主线-一启",
+      "department": "风能",
+      "dependency_type": "顺序依赖项",
+      "predecessors": [
+        "DF-2026-002_T01"
+      ],
+      "external_input_day": null,
+      "external_input_name": null,
+      "min_physical_days": 8,
+      "supply_lead_days": 25,
+      "baseline_due_day": 12,
+      "planned_start": 4,
+      "planned_end": 16,
+      "is_critical": true,
+      "is_frozen": false,
+      "modes": [
+        {
+          "mode_id": "normal",
+          "duration_days": 12,
+          "man_hours_per_day": 8.0,
+          "compute_cores_needed": 64,
+          "extra_cost_wan": 0.0
+        },
+        {
+          "mode_id": "parallel",
+          "duration_days": 10,
+          "man_hours_per_day": 8.8,
+          "compute_cores_needed": 64,
+          "extra_cost_wan": 4.5
+        },
+        {
+          "mode_id": "expedite",
+          "duration_days": 8,
+          "man_hours_per_day": 10.0,
+          "compute_cores_needed": 48,
+          "extra_cost_wan": 10.5
+        }
+      ]
+    },
+    {
+      "task_id": "DF-2026-002_T03",
+      "project_id": "DF-2026-002",
+      "wbs_code": "S2-基础载荷与锚栓BOM",
+      "task_name": "基础载荷报告与锚栓组件BOM发布",
+      "stage": "主线-基础塔筒",
+      "department": "塔架",
+      "dependency_type": "顺序依赖项",
+      "predecessors": [
+        "DF-2026-002_T02"
+      ],
+      "external_input_day": null,
+      "external_input_name": null,
+      "min_physical_days": 3,
+      "supply_lead_days": 22,
+      "baseline_due_day": 19,
+      "planned_start": 16,
+      "planned_end": 21,
+      "is_critical": true,
+      "is_frozen": false,
+      "modes": [
+        {
+          "mode_id": "normal",
+          "duration_days": 5,
+          "man_hours_per_day": 8.0,
+          "compute_cores_needed": 24,
+          "extra_cost_wan": 0.0
+        },
+        {
+          "mode_id": "parallel",
+          "duration_days": 4,
+          "man_hours_per_day": 8.8,
+          "compute_cores_needed": 24,
+          "extra_cost_wan": 3.5
+        },
+        {
+          "mode_id": "expedite",
+          "duration_days": 3,
+          "man_hours_per_day": 10.0,
+          "compute_cores_needed": 18,
+          "extra_cost_wan": 7.5
+        }
+      ]
+    },
+    {
+      "task_id": "DF-2026-002_T04",
+      "project_id": "DF-2026-002",
+      "wbs_code": "S3-塔筒筒体图",
+      "task_name": "钢塔筒体生产图纸发布",
+      "stage": "主线-基础塔筒",
+      "department": "塔架",
+      "dependency_type": "顺序依赖项",
+      "predecessors": [
+        "DF-2026-002_T03"
+      ],
+      "external_input_day": null,
+      "external_input_name": null,
+      "min_physical_days": 4,
+      "supply_lead_days": 30,
+      "baseline_due_day": 24,
+      "planned_start": 21,
+      "planned_end": 26,
+      "is_critical": true,
+      "is_frozen": false,
+      "modes": [
+        {
+          "mode_id": "normal",
+          "duration_days": 5,
+          "man_hours_per_day": 8.0,
+          "compute_cores_needed": 24,
+          "extra_cost_wan": 0.0
+        },
+        {
+          "mode_id": "parallel",
+          "duration_days": 4,
+          "man_hours_per_day": 8.8,
+          "compute_cores_needed": 24,
+          "extra_cost_wan": 4.0
+        },
+        {
+          "mode_id": "expedite",
+          "duration_days": 4,
+          "man_hours_per_day": 10.0,
+          "compute_cores_needed": 18,
+          "extra_cost_wan": 8.5
+        }
+      ]
+    },
+    {
+      "task_id": "DF-2026-002_T05",
+      "project_id": "DF-2026-002",
+      "wbs_code": "S2-第三方载荷校核",
+      "task_name": "第三方认证机构载荷校核",
+      "stage": "主线-一启",
+      "department": "风能",
+      "dependency_type": "顺序依赖项",
+      "predecessors": [
+        "DF-2026-002_T02"
+      ],
+      "external_input_day": null,
+      "external_input_name": null,
+      "min_physical_days": 15,
+      "supply_lead_days": 0,
+      "baseline_due_day": 30,
+      "planned_start": 16,
+      "planned_end": 36,
+      "is_critical": true,
+      "is_frozen": false,
+      "modes": [
+        {
+          "mode_id": "normal",
+          "duration_days": 20,
+          "man_hours_per_day": 4.0,
+          "compute_cores_needed": 32,
+          "extra_cost_wan": 0.0
+        },
+        {
+          "mode_id": "parallel",
+          "duration_days": 18,
+          "man_hours_per_day": 4.4,
+          "compute_cores_needed": 32,
+          "extra_cost_wan": 5.0
+        },
+        {
+          "mode_id": "expedite",
+          "duration_days": 15,
+          "man_hours_per_day": 5.0,
+          "compute_cores_needed": 24,
+          "extra_cost_wan": 12.0
+        }
+      ]
+    },
+    {
+      "task_id": "DF-2026-002_T06",
+      "project_id": "DF-2026-002",
+      "wbs_code": "S2-长周期BOM定版",
+      "task_name": "主轴承/齿轮箱/发电机长周期BOM定版",
+      "stage": "主线-二启主要BOM",
+      "department": "机械",
+      "dependency_type": "顺序依赖项",
+      "predecessors": [
+        "DF-2026-002_T05"
+      ],
+      "external_input_day": null,
+      "external_input_name": null,
+      "min_physical_days": 2,
+      "supply_lead_days": 28,
+      "baseline_due_day": 32,
+      "planned_start": 36,
+      "planned_end": 38,
+      "is_critical": true,
+      "is_frozen": false,
+      "modes": [
+        {
+          "mode_id": "normal",
+          "duration_days": 2,
+          "man_hours_per_day": 6.0,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 0.0
+        },
+        {
+          "mode_id": "parallel",
+          "duration_days": 2,
+          "man_hours_per_day": 6.6,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 3.0
+        },
+        {
+          "mode_id": "expedite",
+          "duration_days": 2,
+          "man_hours_per_day": 7.5,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 6.0
+        }
+      ]
+    },
+    {
+      "task_id": "DF-2026-002_T07",
+      "project_id": "DF-2026-002",
+      "wbs_code": "S3-叶片BOM发布",
+      "task_name": "叶片气动结构适配与BOM发布",
+      "stage": "主线-二启主要BOM",
+      "department": "叶片",
+      "dependency_type": "顺序依赖项",
+      "predecessors": [
+        "DF-2026-002_T02"
+      ],
+      "external_input_day": null,
+      "external_input_name": null,
+      "min_physical_days": 3,
+      "supply_lead_days": 32,
+      "baseline_due_day": 19,
+      "planned_start": 16,
+      "planned_end": 21,
+      "is_critical": false,
+      "is_frozen": false,
+      "modes": [
+        {
+          "mode_id": "normal",
+          "duration_days": 5,
+          "man_hours_per_day": 6.0,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 0.0
+        },
+        {
+          "mode_id": "parallel",
+          "duration_days": 4,
+          "man_hours_per_day": 6.6,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 3.5
+        },
+        {
+          "mode_id": "expedite",
+          "duration_days": 3,
+          "man_hours_per_day": 7.5,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 7.5
+        }
+      ]
+    },
+    {
+      "task_id": "DF-2026-002_T08",
+      "project_id": "DF-2026-002",
+      "wbs_code": "S3-电梯附件定标",
+      "task_name": "塔筒免爬器/电梯及附件接口定标",
+      "stage": "主线-电梯附件",
+      "department": "机械",
+      "dependency_type": "顺序依赖项",
+      "predecessors": [
+        "DF-2026-002_T03"
+      ],
+      "external_input_day": null,
+      "external_input_name": null,
+      "min_physical_days": 3,
+      "supply_lead_days": 18,
+      "baseline_due_day": 26,
+      "planned_start": 21,
+      "planned_end": 26,
+      "is_critical": false,
+      "is_frozen": false,
+      "modes": [
+        {
+          "mode_id": "normal",
+          "duration_days": 5,
+          "man_hours_per_day": 5.0,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 0.0
+        },
+        {
+          "mode_id": "parallel",
+          "duration_days": 4,
+          "man_hours_per_day": 5.5,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 3.0
+        },
+        {
+          "mode_id": "expedite",
+          "duration_days": 3,
+          "man_hours_per_day": 6.2,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 6.0
+        }
+      ]
+    },
+    {
+      "task_id": "DF-2026-002_T09",
+      "project_id": "DF-2026-002",
+      "wbs_code": "S4-二启主要BOM",
+      "task_name": "二级启动会主要部件BOM发布",
+      "stage": "主线-二启主要BOM",
+      "department": "机械",
+      "dependency_type": "顺序依赖项",
+      "predecessors": [
+        "DF-2026-002_T06",
+        "DF-2026-002_T08"
+      ],
+      "external_input_day": null,
+      "external_input_name": null,
+      "min_physical_days": 4,
+      "supply_lead_days": 24,
+      "baseline_due_day": 42,
+      "planned_start": 38,
+      "planned_end": 44,
+      "is_critical": true,
+      "is_frozen": false,
+      "modes": [
+        {
+          "mode_id": "normal",
+          "duration_days": 6,
+          "man_hours_per_day": 8.0,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 0.0
+        },
+        {
+          "mode_id": "parallel",
+          "duration_days": 4,
+          "man_hours_per_day": 8.8,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 4.5
+        },
+        {
+          "mode_id": "expedite",
+          "duration_days": 4,
+          "man_hours_per_day": 10.0,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 8.5
+        }
+      ]
+    },
+    {
+      "task_id": "DF-2026-002_T10",
+      "project_id": "DF-2026-002",
+      "wbs_code": "P1-控制策略适配",
+      "task_name": "控制策略与并网导则仿真适配",
+      "stage": "并行支线",
+      "department": "控制",
+      "dependency_type": "顺序依赖项",
+      "predecessors": [
+        "DF-2026-002_T02"
+      ],
+      "external_input_day": null,
+      "external_input_name": null,
+      "min_physical_days": 3,
+      "supply_lead_days": 0,
+      "baseline_due_day": 21,
+      "planned_start": 16,
+      "planned_end": 21,
+      "is_critical": false,
+      "is_frozen": false,
+      "modes": [
+        {
+          "mode_id": "normal",
+          "duration_days": 5,
+          "man_hours_per_day": 6.0,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 0.0
+        },
+        {
+          "mode_id": "parallel",
+          "duration_days": 3,
+          "man_hours_per_day": 6.6,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 3.5
+        },
+        {
+          "mode_id": "expedite",
+          "duration_days": 3,
+          "man_hours_per_day": 7.5,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 7.0
+        }
+      ]
+    },
+    {
+      "task_id": "DF-2026-002_T11",
+      "project_id": "DF-2026-002",
+      "wbs_code": "P2-电气一次图纸",
+      "task_name": "电气柜体与并网接口图纸",
+      "stage": "并行支线",
+      "department": "电气",
+      "dependency_type": "顺序依赖项",
+      "predecessors": [
+        "DF-2026-002_T06"
+      ],
+      "external_input_day": null,
+      "external_input_name": null,
+      "min_physical_days": 3,
+      "supply_lead_days": 15,
+      "baseline_due_day": 43,
+      "planned_start": 38,
+      "planned_end": 43,
+      "is_critical": false,
+      "is_frozen": false,
+      "modes": [
+        {
+          "mode_id": "normal",
+          "duration_days": 5,
+          "man_hours_per_day": 6.0,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 0.0
+        },
+        {
+          "mode_id": "parallel",
+          "duration_days": 4,
+          "man_hours_per_day": 6.6,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 3.0
+        },
+        {
+          "mode_id": "expedite",
+          "duration_days": 3,
+          "man_hours_per_day": 7.5,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 6.5
+        }
+      ]
+    },
+    {
+      "task_id": "DF-2026-002_T12",
+      "project_id": "DF-2026-002",
+      "wbs_code": "P4-风场通讯图",
+      "task_name": "风场通讯图初版与SCADA点表",
+      "stage": "并行支线",
+      "department": "智慧",
+      "dependency_type": "外部触发并行项",
+      "predecessors": [
+        "DF-2026-002_T01"
+      ],
+      "external_input_day": 5,
+      "external_input_name": "光缆路由图",
+      "min_physical_days": 5,
+      "supply_lead_days": 0,
+      "baseline_due_day": 14,
+      "planned_start": 5,
+      "planned_end": 12,
+      "is_critical": false,
+      "is_frozen": false,
+      "modes": [
+        {
+          "mode_id": "normal",
+          "duration_days": 7,
+          "man_hours_per_day": 5.0,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 0.0
+        },
+        {
+          "mode_id": "parallel",
+          "duration_days": 6,
+          "man_hours_per_day": 5.5,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 3.0
+        },
+        {
+          "mode_id": "expedite",
+          "duration_days": 5,
+          "man_hours_per_day": 6.2,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 6.0
+        }
+      ]
+    },
+    {
+      "task_id": "DF-2026-002_T13",
+      "project_id": "DF-2026-002",
+      "wbs_code": "P5-工艺总装方案",
+      "task_name": "机舱总装工艺与发运包装方案",
+      "stage": "并行支线",
+      "department": "工艺",
+      "dependency_type": "顺序依赖项",
+      "predecessors": [
+        "DF-2026-002_T04",
+        "DF-2026-002_T09"
+      ],
+      "external_input_day": null,
+      "external_input_name": null,
+      "min_physical_days": 2,
+      "supply_lead_days": 12,
+      "baseline_due_day": 46,
+      "planned_start": 44,
+      "planned_end": 48,
+      "is_critical": true,
+      "is_frozen": false,
+      "modes": [
+        {
+          "mode_id": "normal",
+          "duration_days": 4,
+          "man_hours_per_day": 6.0,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 0.0
+        },
+        {
+          "mode_id": "parallel",
+          "duration_days": 3,
+          "man_hours_per_day": 6.6,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 3.0
+        },
+        {
+          "mode_id": "expedite",
+          "duration_days": 2,
+          "man_hours_per_day": 7.5,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 6.0
+        }
+      ]
+    },
+    {
+      "task_id": "DF-2026-003_T01",
+      "project_id": "DF-2026-003",
+      "wbs_code": "S1-一启配置冻结",
+      "task_name": "一级启动会纪要与技术配置冻结",
+      "stage": "主线-一启",
+      "department": "机械",
+      "dependency_type": "顺序依赖项",
+      "predecessors": [],
+      "external_input_day": null,
+      "external_input_name": null,
+      "min_physical_days": 2,
+      "supply_lead_days": 0,
+      "baseline_due_day": 5,
+      "planned_start": 1,
+      "planned_end": 4,
+      "is_critical": true,
+      "is_frozen": true,
+      "modes": [
+        {
+          "mode_id": "normal",
+          "duration_days": 3,
+          "man_hours_per_day": 6.0,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 0.0
+        },
+        {
+          "mode_id": "parallel",
+          "duration_days": 2,
+          "man_hours_per_day": 6.6,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 3.0
+        },
+        {
+          "mode_id": "expedite",
+          "duration_days": 2,
+          "man_hours_per_day": 7.5,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 6.0
+        }
+      ]
+    },
+    {
+      "task_id": "DF-2026-003_T02",
+      "project_id": "DF-2026-003",
+      "wbs_code": "S2-载荷输出",
+      "task_name": "风能整机DLC载荷仿真与输出",
+      "stage": "主线-一启",
+      "department": "风能",
+      "dependency_type": "顺序依赖项",
+      "predecessors": [
+        "DF-2026-003_T01"
+      ],
+      "external_input_day": null,
+      "external_input_name": null,
+      "min_physical_days": 5,
+      "supply_lead_days": 25,
+      "baseline_due_day": 12,
+      "planned_start": 4,
+      "planned_end": 11,
+      "is_critical": true,
+      "is_frozen": false,
+      "modes": [
+        {
+          "mode_id": "normal",
+          "duration_days": 7,
+          "man_hours_per_day": 6.0,
+          "compute_cores_needed": 48,
+          "extra_cost_wan": 0.0
+        },
+        {
+          "mode_id": "parallel",
+          "duration_days": 5,
+          "man_hours_per_day": 6.6,
+          "compute_cores_needed": 48,
+          "extra_cost_wan": 4.5
+        },
+        {
+          "mode_id": "expedite",
+          "duration_days": 5,
+          "man_hours_per_day": 7.5,
+          "compute_cores_needed": 36,
+          "extra_cost_wan": 10.5
+        }
+      ]
+    },
+    {
+      "task_id": "DF-2026-003_T03",
+      "project_id": "DF-2026-003",
+      "wbs_code": "S2-基础载荷与锚栓BOM",
+      "task_name": "基础载荷报告与锚栓组件BOM发布",
+      "stage": "主线-基础塔筒",
+      "department": "塔架",
+      "dependency_type": "顺序依赖项",
+      "predecessors": [
+        "DF-2026-003_T02"
+      ],
+      "external_input_day": null,
+      "external_input_name": null,
+      "min_physical_days": 3,
+      "supply_lead_days": 22,
+      "baseline_due_day": 13,
+      "planned_start": 11,
+      "planned_end": 16,
+      "is_critical": true,
+      "is_frozen": false,
+      "modes": [
+        {
+          "mode_id": "normal",
+          "duration_days": 5,
+          "man_hours_per_day": 8.0,
+          "compute_cores_needed": 24,
+          "extra_cost_wan": 0.0
+        },
+        {
+          "mode_id": "parallel",
+          "duration_days": 4,
+          "man_hours_per_day": 8.8,
+          "compute_cores_needed": 24,
+          "extra_cost_wan": 3.5
+        },
+        {
+          "mode_id": "expedite",
+          "duration_days": 3,
+          "man_hours_per_day": 10.0,
+          "compute_cores_needed": 18,
+          "extra_cost_wan": 7.5
+        }
+      ]
+    },
+    {
+      "task_id": "DF-2026-003_T04",
+      "project_id": "DF-2026-003",
+      "wbs_code": "S3-混塔筒体图",
+      "task_name": "混塔筒体生产图纸发布",
+      "stage": "主线-基础塔筒",
+      "department": "塔架",
+      "dependency_type": "外部触发并行项",
+      "predecessors": [
+        "DF-2026-003_T03"
+      ],
+      "external_input_day": 19,
+      "external_input_name": "混塔供应商三维模型",
+      "min_physical_days": 4,
+      "supply_lead_days": 30,
+      "baseline_due_day": 18,
+      "planned_start": 19,
+      "planned_end": 25,
+      "is_critical": true,
+      "is_frozen": false,
+      "modes": [
+        {
+          "mode_id": "normal",
+          "duration_days": 6,
+          "man_hours_per_day": 8.0,
+          "compute_cores_needed": 24,
+          "extra_cost_wan": 0.0
+        },
+        {
+          "mode_id": "parallel",
+          "duration_days": 5,
+          "man_hours_per_day": 8.8,
+          "compute_cores_needed": 24,
+          "extra_cost_wan": 4.0
+        },
+        {
+          "mode_id": "expedite",
+          "duration_days": 4,
+          "man_hours_per_day": 10.0,
+          "compute_cores_needed": 18,
+          "extra_cost_wan": 8.5
+        }
+      ]
+    },
+    {
+      "task_id": "DF-2026-003_T05",
+      "project_id": "DF-2026-003",
+      "wbs_code": "S2-第三方载荷校核",
+      "task_name": "内部载荷复核与归档",
+      "stage": "主线-一启",
+      "department": "风能",
+      "dependency_type": "顺序依赖项",
+      "predecessors": [
+        "DF-2026-003_T02"
+      ],
+      "external_input_day": null,
+      "external_input_name": null,
+      "min_physical_days": 4,
+      "supply_lead_days": 0,
+      "baseline_due_day": 19,
+      "planned_start": 11,
+      "planned_end": 17,
+      "is_critical": true,
+      "is_frozen": false,
+      "modes": [
+        {
+          "mode_id": "normal",
+          "duration_days": 6,
+          "man_hours_per_day": 4.0,
+          "compute_cores_needed": 16,
+          "extra_cost_wan": 0.0
+        },
+        {
+          "mode_id": "parallel",
+          "duration_days": 4,
+          "man_hours_per_day": 4.4,
+          "compute_cores_needed": 16,
+          "extra_cost_wan": 5.0
+        },
+        {
+          "mode_id": "expedite",
+          "duration_days": 4,
+          "man_hours_per_day": 5.0,
+          "compute_cores_needed": 12,
+          "extra_cost_wan": 12.0
+        }
+      ]
+    },
+    {
+      "task_id": "DF-2026-003_T06",
+      "project_id": "DF-2026-003",
+      "wbs_code": "S2-长周期BOM定版",
+      "task_name": "主轴承/齿轮箱/发电机长周期BOM定版",
+      "stage": "主线-二启主要BOM",
+      "department": "机械",
+      "dependency_type": "顺序依赖项",
+      "predecessors": [
+        "DF-2026-003_T02"
+      ],
+      "external_input_day": null,
+      "external_input_name": null,
+      "min_physical_days": 2,
+      "supply_lead_days": 28,
+      "baseline_due_day": 12,
+      "planned_start": 11,
+      "planned_end": 15,
+      "is_critical": true,
+      "is_frozen": false,
+      "modes": [
+        {
+          "mode_id": "normal",
+          "duration_days": 4,
+          "man_hours_per_day": 6.0,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 0.0
+        },
+        {
+          "mode_id": "parallel",
+          "duration_days": 3,
+          "man_hours_per_day": 6.6,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 3.5
+        },
+        {
+          "mode_id": "expedite",
+          "duration_days": 2,
+          "man_hours_per_day": 7.5,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 7.0
+        }
+      ]
+    },
+    {
+      "task_id": "DF-2026-003_T07",
+      "project_id": "DF-2026-003",
+      "wbs_code": "S3-叶片BOM发布",
+      "task_name": "叶片气动结构适配与BOM发布",
+      "stage": "主线-二启主要BOM",
+      "department": "叶片",
+      "dependency_type": "顺序依赖项",
+      "predecessors": [
+        "DF-2026-003_T02"
+      ],
+      "external_input_day": null,
+      "external_input_name": null,
+      "min_physical_days": 3,
+      "supply_lead_days": 32,
+      "baseline_due_day": 13,
+      "planned_start": 11,
+      "planned_end": 16,
+      "is_critical": false,
+      "is_frozen": false,
+      "modes": [
+        {
+          "mode_id": "normal",
+          "duration_days": 5,
+          "man_hours_per_day": 6.0,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 0.0
+        },
+        {
+          "mode_id": "parallel",
+          "duration_days": 4,
+          "man_hours_per_day": 6.6,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 3.5
+        },
+        {
+          "mode_id": "expedite",
+          "duration_days": 3,
+          "man_hours_per_day": 7.5,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 7.5
+        }
+      ]
+    },
+    {
+      "task_id": "DF-2026-003_T08",
+      "project_id": "DF-2026-003",
+      "wbs_code": "S3-电梯附件定标",
+      "task_name": "塔筒免爬器/电梯及附件接口定标",
+      "stage": "主线-电梯附件",
+      "department": "机械",
+      "dependency_type": "顺序依赖项",
+      "predecessors": [
+        "DF-2026-003_T03"
+      ],
+      "external_input_day": null,
+      "external_input_name": null,
+      "min_physical_days": 3,
+      "supply_lead_days": 18,
+      "baseline_due_day": 21,
+      "planned_start": 16,
+      "planned_end": 21,
+      "is_critical": false,
+      "is_frozen": false,
+      "modes": [
+        {
+          "mode_id": "normal",
+          "duration_days": 5,
+          "man_hours_per_day": 5.0,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 0.0
+        },
+        {
+          "mode_id": "parallel",
+          "duration_days": 4,
+          "man_hours_per_day": 5.5,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 3.0
+        },
+        {
+          "mode_id": "expedite",
+          "duration_days": 3,
+          "man_hours_per_day": 6.2,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 6.0
+        }
+      ]
+    },
+    {
+      "task_id": "DF-2026-003_T09",
+      "project_id": "DF-2026-003",
+      "wbs_code": "S4-二启主要BOM",
+      "task_name": "二级启动会主要部件BOM发布",
+      "stage": "主线-二启主要BOM",
+      "department": "机械",
+      "dependency_type": "顺序依赖项",
+      "predecessors": [
+        "DF-2026-003_T06",
+        "DF-2026-003_T08"
+      ],
+      "external_input_day": null,
+      "external_input_name": null,
+      "min_physical_days": 4,
+      "supply_lead_days": 24,
+      "baseline_due_day": 18,
+      "planned_start": 15,
+      "planned_end": 21,
+      "is_critical": true,
+      "is_frozen": false,
+      "modes": [
+        {
+          "mode_id": "normal",
+          "duration_days": 6,
+          "man_hours_per_day": 8.0,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 0.0
+        },
+        {
+          "mode_id": "parallel",
+          "duration_days": 4,
+          "man_hours_per_day": 8.8,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 4.5
+        },
+        {
+          "mode_id": "expedite",
+          "duration_days": 4,
+          "man_hours_per_day": 10.0,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 8.5
+        }
+      ]
+    },
+    {
+      "task_id": "DF-2026-003_T10",
+      "project_id": "DF-2026-003",
+      "wbs_code": "P1-控制策略适配",
+      "task_name": "控制策略与并网导则仿真适配",
+      "stage": "并行支线",
+      "department": "控制",
+      "dependency_type": "顺序依赖项",
+      "predecessors": [
+        "DF-2026-003_T02"
+      ],
+      "external_input_day": null,
+      "external_input_name": null,
+      "min_physical_days": 3,
+      "supply_lead_days": 0,
+      "baseline_due_day": 16,
+      "planned_start": 11,
+      "planned_end": 16,
+      "is_critical": false,
+      "is_frozen": false,
+      "modes": [
+        {
+          "mode_id": "normal",
+          "duration_days": 5,
+          "man_hours_per_day": 6.0,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 0.0
+        },
+        {
+          "mode_id": "parallel",
+          "duration_days": 3,
+          "man_hours_per_day": 6.6,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 3.5
+        },
+        {
+          "mode_id": "expedite",
+          "duration_days": 3,
+          "man_hours_per_day": 7.5,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 7.0
+        }
+      ]
+    },
+    {
+      "task_id": "DF-2026-003_T11",
+      "project_id": "DF-2026-003",
+      "wbs_code": "P2-电气一次图纸",
+      "task_name": "电气柜体与并网接口图纸",
+      "stage": "并行支线",
+      "department": "电气",
+      "dependency_type": "顺序依赖项",
+      "predecessors": [
+        "DF-2026-003_T06"
+      ],
+      "external_input_day": null,
+      "external_input_name": null,
+      "min_physical_days": 3,
+      "supply_lead_days": 15,
+      "baseline_due_day": 20,
+      "planned_start": 15,
+      "planned_end": 20,
+      "is_critical": false,
+      "is_frozen": false,
+      "modes": [
+        {
+          "mode_id": "normal",
+          "duration_days": 5,
+          "man_hours_per_day": 6.0,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 0.0
+        },
+        {
+          "mode_id": "parallel",
+          "duration_days": 4,
+          "man_hours_per_day": 6.6,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 3.0
+        },
+        {
+          "mode_id": "expedite",
+          "duration_days": 3,
+          "man_hours_per_day": 7.5,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 6.5
+        }
+      ]
+    },
+    {
+      "task_id": "DF-2026-003_T12",
+      "project_id": "DF-2026-003",
+      "wbs_code": "P4-风场通讯图",
+      "task_name": "风场通讯图初版与SCADA点表",
+      "stage": "并行支线",
+      "department": "智慧",
+      "dependency_type": "外部触发并行项",
+      "predecessors": [
+        "DF-2026-003_T01"
+      ],
+      "external_input_day": 5,
+      "external_input_name": "光缆路由图",
+      "min_physical_days": 5,
+      "supply_lead_days": 0,
+      "baseline_due_day": 11,
+      "planned_start": 5,
+      "planned_end": 12,
+      "is_critical": false,
+      "is_frozen": false,
+      "modes": [
+        {
+          "mode_id": "normal",
+          "duration_days": 7,
+          "man_hours_per_day": 5.0,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 0.0
+        },
+        {
+          "mode_id": "parallel",
+          "duration_days": 6,
+          "man_hours_per_day": 5.5,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 3.0
+        },
+        {
+          "mode_id": "expedite",
+          "duration_days": 5,
+          "man_hours_per_day": 6.2,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 6.0
+        }
+      ]
+    },
+    {
+      "task_id": "DF-2026-003_T13",
+      "project_id": "DF-2026-003",
+      "wbs_code": "P5-工艺总装方案",
+      "task_name": "机舱总装工艺与发运包装方案",
+      "stage": "并行支线",
+      "department": "工艺",
+      "dependency_type": "顺序依赖项",
+      "predecessors": [
+        "DF-2026-003_T04",
+        "DF-2026-003_T09"
+      ],
+      "external_input_day": null,
+      "external_input_name": null,
+      "min_physical_days": 2,
+      "supply_lead_days": 12,
+      "baseline_due_day": 26,
+      "planned_start": 25,
+      "planned_end": 29,
+      "is_critical": true,
+      "is_frozen": false,
+      "modes": [
+        {
+          "mode_id": "normal",
+          "duration_days": 4,
+          "man_hours_per_day": 6.0,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 0.0
+        },
+        {
+          "mode_id": "parallel",
+          "duration_days": 3,
+          "man_hours_per_day": 6.6,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 3.0
+        },
+        {
+          "mode_id": "expedite",
+          "duration_days": 2,
+          "man_hours_per_day": 7.5,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 6.0
+        }
+      ]
+    },
+    {
+      "task_id": "DF-2026-004_T01",
+      "project_id": "DF-2026-004",
+      "wbs_code": "S1-一启配置冻结",
+      "task_name": "一级启动会纪要与技术配置冻结",
+      "stage": "主线-一启",
+      "department": "机械",
+      "dependency_type": "顺序依赖项",
+      "predecessors": [],
+      "external_input_day": null,
+      "external_input_name": null,
+      "min_physical_days": 2,
+      "supply_lead_days": 0,
+      "baseline_due_day": 8,
+      "planned_start": 4,
+      "planned_end": 7,
+      "is_critical": true,
+      "is_frozen": false,
+      "modes": [
+        {
+          "mode_id": "normal",
+          "duration_days": 3,
+          "man_hours_per_day": 6.0,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 0.0
+        },
+        {
+          "mode_id": "parallel",
+          "duration_days": 2,
+          "man_hours_per_day": 6.6,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 3.0
+        },
+        {
+          "mode_id": "expedite",
+          "duration_days": 2,
+          "man_hours_per_day": 7.5,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 6.0
+        }
+      ]
+    },
+    {
+      "task_id": "DF-2026-004_T02",
+      "project_id": "DF-2026-004",
+      "wbs_code": "S2-载荷输出",
+      "task_name": "风能整机DLC载荷仿真与输出(气水伺服耦合)",
+      "stage": "主线-一启",
+      "department": "风能",
+      "dependency_type": "顺序依赖项",
+      "predecessors": [
+        "DF-2026-004_T01"
+      ],
+      "external_input_day": null,
+      "external_input_name": null,
+      "min_physical_days": 5,
+      "supply_lead_days": 25,
+      "baseline_due_day": 17,
+      "planned_start": 7,
+      "planned_end": 18,
+      "is_critical": true,
+      "is_frozen": false,
+      "modes": [
+        {
+          "mode_id": "normal",
+          "duration_days": 11,
+          "man_hours_per_day": 8.0,
+          "compute_cores_needed": 80,
+          "extra_cost_wan": 0.0
+        },
+        {
+          "mode_id": "parallel",
+          "duration_days": 9,
+          "man_hours_per_day": 8.8,
+          "compute_cores_needed": 80,
+          "extra_cost_wan": 4.5
+        },
+        {
+          "mode_id": "expedite",
+          "duration_days": 7,
+          "man_hours_per_day": 10.0,
+          "compute_cores_needed": 60,
+          "extra_cost_wan": 10.5
+        }
+      ]
+    },
+    {
+      "task_id": "DF-2026-004_T03",
+      "project_id": "DF-2026-004",
+      "wbs_code": "S2-基础载荷与锚栓BOM",
+      "task_name": "基础载荷报告与锚栓组件BOM发布",
+      "stage": "主线-基础塔筒",
+      "department": "塔架",
+      "dependency_type": "顺序依赖项",
+      "predecessors": [
+        "DF-2026-004_T02"
+      ],
+      "external_input_day": null,
+      "external_input_name": null,
+      "min_physical_days": 3,
+      "supply_lead_days": 22,
+      "baseline_due_day": 24,
+      "planned_start": 18,
+      "planned_end": 25,
+      "is_critical": true,
+      "is_frozen": false,
+      "modes": [
+        {
+          "mode_id": "normal",
+          "duration_days": 7,
+          "man_hours_per_day": 8.0,
+          "compute_cores_needed": 24,
+          "extra_cost_wan": 0.0
+        },
+        {
+          "mode_id": "parallel",
+          "duration_days": 6,
+          "man_hours_per_day": 8.8,
+          "compute_cores_needed": 24,
+          "extra_cost_wan": 3.5
+        },
+        {
+          "mode_id": "expedite",
+          "duration_days": 5,
+          "man_hours_per_day": 10.0,
+          "compute_cores_needed": 18,
+          "extra_cost_wan": 7.5
+        }
+      ]
+    },
+    {
+      "task_id": "DF-2026-004_T04",
+      "project_id": "DF-2026-004",
+      "wbs_code": "S3-塔筒筒体图",
+      "task_name": "单桩过渡段生产图纸发布",
+      "stage": "主线-基础塔筒",
+      "department": "塔架",
+      "dependency_type": "顺序依赖项",
+      "predecessors": [
+        "DF-2026-004_T03"
+      ],
+      "external_input_day": null,
+      "external_input_name": null,
+      "min_physical_days": 4,
+      "supply_lead_days": 30,
+      "baseline_due_day": 31,
+      "planned_start": 25,
+      "planned_end": 32,
+      "is_critical": true,
+      "is_frozen": false,
+      "modes": [
+        {
+          "mode_id": "normal",
+          "duration_days": 7,
+          "man_hours_per_day": 8.0,
+          "compute_cores_needed": 24,
+          "extra_cost_wan": 0.0
+        },
+        {
+          "mode_id": "parallel",
+          "duration_days": 6,
+          "man_hours_per_day": 8.8,
+          "compute_cores_needed": 24,
+          "extra_cost_wan": 4.0
+        },
+        {
+          "mode_id": "expedite",
+          "duration_days": 5,
+          "man_hours_per_day": 10.0,
+          "compute_cores_needed": 18,
+          "extra_cost_wan": 8.5
+        }
+      ]
+    },
+    {
+      "task_id": "DF-2026-004_T05",
+      "project_id": "DF-2026-004",
+      "wbs_code": "S2-第三方载荷校核",
+      "task_name": "第三方认证机构载荷校核",
+      "stage": "主线-一启",
+      "department": "风能",
+      "dependency_type": "顺序依赖项",
+      "predecessors": [
+        "DF-2026-004_T02"
+      ],
+      "external_input_day": null,
+      "external_input_name": null,
+      "min_physical_days": 15,
+      "supply_lead_days": 0,
+      "baseline_due_day": 30,
+      "planned_start": 18,
+      "planned_end": 33,
+      "is_critical": true,
+      "is_frozen": false,
+      "modes": [
+        {
+          "mode_id": "normal",
+          "duration_days": 15,
+          "man_hours_per_day": 4.0,
+          "compute_cores_needed": 32,
+          "extra_cost_wan": 0.0
+        },
+        {
+          "mode_id": "parallel",
+          "duration_days": 15,
+          "man_hours_per_day": 4.4,
+          "compute_cores_needed": 32,
+          "extra_cost_wan": 3.0
+        },
+        {
+          "mode_id": "expedite",
+          "duration_days": 15,
+          "man_hours_per_day": 5.0,
+          "compute_cores_needed": 24,
+          "extra_cost_wan": 6.0
+        }
+      ]
+    },
+    {
+      "task_id": "DF-2026-004_T06",
+      "project_id": "DF-2026-004",
+      "wbs_code": "S2-长周期BOM定版",
+      "task_name": "主轴承/齿轮箱/发电机长周期BOM定版",
+      "stage": "主线-二启主要BOM",
+      "department": "机械",
+      "dependency_type": "顺序依赖项",
+      "predecessors": [
+        "DF-2026-004_T05"
+      ],
+      "external_input_day": null,
+      "external_input_name": null,
+      "min_physical_days": 2,
+      "supply_lead_days": 28,
+      "baseline_due_day": 36,
+      "planned_start": 33,
+      "planned_end": 37,
+      "is_critical": true,
+      "is_frozen": false,
+      "modes": [
+        {
+          "mode_id": "normal",
+          "duration_days": 4,
+          "man_hours_per_day": 6.0,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 0.0
+        },
+        {
+          "mode_id": "parallel",
+          "duration_days": 3,
+          "man_hours_per_day": 6.6,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 3.5
+        },
+        {
+          "mode_id": "expedite",
+          "duration_days": 2,
+          "man_hours_per_day": 7.5,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 7.0
+        }
+      ]
+    },
+    {
+      "task_id": "DF-2026-004_T07",
+      "project_id": "DF-2026-004",
+      "wbs_code": "S3-叶片BOM发布",
+      "task_name": "叶片气动结构适配与BOM发布",
+      "stage": "主线-二启主要BOM",
+      "department": "叶片",
+      "dependency_type": "顺序依赖项",
+      "predecessors": [
+        "DF-2026-004_T02"
+      ],
+      "external_input_day": null,
+      "external_input_name": null,
+      "min_physical_days": 3,
+      "supply_lead_days": 32,
+      "baseline_due_day": 23,
+      "planned_start": 18,
+      "planned_end": 24,
+      "is_critical": false,
+      "is_frozen": false,
+      "modes": [
+        {
+          "mode_id": "normal",
+          "duration_days": 6,
+          "man_hours_per_day": 6.0,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 0.0
+        },
+        {
+          "mode_id": "parallel",
+          "duration_days": 5,
+          "man_hours_per_day": 6.6,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 3.5
+        },
+        {
+          "mode_id": "expedite",
+          "duration_days": 4,
+          "man_hours_per_day": 7.5,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 7.5
+        }
+      ]
+    },
+    {
+      "task_id": "DF-2026-004_T08",
+      "project_id": "DF-2026-004",
+      "wbs_code": "S3-电梯附件定标",
+      "task_name": "塔筒免爬器/电梯及附件接口定标",
+      "stage": "主线-电梯附件",
+      "department": "机械",
+      "dependency_type": "顺序依赖项",
+      "predecessors": [
+        "DF-2026-004_T03"
+      ],
+      "external_input_day": null,
+      "external_input_name": null,
+      "min_physical_days": 3,
+      "supply_lead_days": 18,
+      "baseline_due_day": 30,
+      "planned_start": 25,
+      "planned_end": 30,
+      "is_critical": false,
+      "is_frozen": false,
+      "modes": [
+        {
+          "mode_id": "normal",
+          "duration_days": 5,
+          "man_hours_per_day": 5.0,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 0.0
+        },
+        {
+          "mode_id": "parallel",
+          "duration_days": 4,
+          "man_hours_per_day": 5.5,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 3.0
+        },
+        {
+          "mode_id": "expedite",
+          "duration_days": 3,
+          "man_hours_per_day": 6.2,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 6.0
+        }
+      ]
+    },
+    {
+      "task_id": "DF-2026-004_T09",
+      "project_id": "DF-2026-004",
+      "wbs_code": "S4-二启主要BOM",
+      "task_name": "二级启动会主要部件BOM发布",
+      "stage": "主线-二启主要BOM",
+      "department": "机械",
+      "dependency_type": "顺序依赖项",
+      "predecessors": [
+        "DF-2026-004_T06",
+        "DF-2026-004_T08"
+      ],
+      "external_input_day": null,
+      "external_input_name": null,
+      "min_physical_days": 4,
+      "supply_lead_days": 24,
+      "baseline_due_day": 42,
+      "planned_start": 37,
+      "planned_end": 43,
+      "is_critical": true,
+      "is_frozen": false,
+      "modes": [
+        {
+          "mode_id": "normal",
+          "duration_days": 6,
+          "man_hours_per_day": 8.0,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 0.0
+        },
+        {
+          "mode_id": "parallel",
+          "duration_days": 4,
+          "man_hours_per_day": 8.8,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 4.5
+        },
+        {
+          "mode_id": "expedite",
+          "duration_days": 4,
+          "man_hours_per_day": 10.0,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 8.5
+        }
+      ]
+    },
+    {
+      "task_id": "DF-2026-004_T10",
+      "project_id": "DF-2026-004",
+      "wbs_code": "P1-控制策略适配",
+      "task_name": "控制策略与并网导则仿真适配",
+      "stage": "并行支线",
+      "department": "控制",
+      "dependency_type": "顺序依赖项",
+      "predecessors": [
+        "DF-2026-004_T02"
+      ],
+      "external_input_day": null,
+      "external_input_name": null,
+      "min_physical_days": 3,
+      "supply_lead_days": 0,
+      "baseline_due_day": 26,
+      "planned_start": 18,
+      "planned_end": 26,
+      "is_critical": false,
+      "is_frozen": false,
+      "modes": [
+        {
+          "mode_id": "normal",
+          "duration_days": 8,
+          "man_hours_per_day": 6.0,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 0.0
+        },
+        {
+          "mode_id": "parallel",
+          "duration_days": 6,
+          "man_hours_per_day": 6.6,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 3.5
+        },
+        {
+          "mode_id": "expedite",
+          "duration_days": 5,
+          "man_hours_per_day": 7.5,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 7.0
+        }
+      ]
+    },
+    {
+      "task_id": "DF-2026-004_T11",
+      "project_id": "DF-2026-004",
+      "wbs_code": "P2-电气一次图纸",
+      "task_name": "电气柜体及海缆/变流接口图纸",
+      "stage": "并行支线",
+      "department": "电气",
+      "dependency_type": "顺序依赖项",
+      "predecessors": [
+        "DF-2026-004_T06"
+      ],
+      "external_input_day": null,
+      "external_input_name": null,
+      "min_physical_days": 3,
+      "supply_lead_days": 15,
+      "baseline_due_day": 44,
+      "planned_start": 37,
+      "planned_end": 44,
+      "is_critical": false,
+      "is_frozen": false,
+      "modes": [
+        {
+          "mode_id": "normal",
+          "duration_days": 7,
+          "man_hours_per_day": 6.0,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 0.0
+        },
+        {
+          "mode_id": "parallel",
+          "duration_days": 6,
+          "man_hours_per_day": 6.6,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 3.0
+        },
+        {
+          "mode_id": "expedite",
+          "duration_days": 5,
+          "man_hours_per_day": 7.5,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 6.5
+        }
+      ]
+    },
+    {
+      "task_id": "DF-2026-004_T12",
+      "project_id": "DF-2026-004",
+      "wbs_code": "P4-风场通讯图",
+      "task_name": "风场通讯图初版与SCADA点表",
+      "stage": "并行支线",
+      "department": "智慧",
+      "dependency_type": "外部触发并行项",
+      "predecessors": [
+        "DF-2026-004_T01"
+      ],
+      "external_input_day": 8,
+      "external_input_name": "光缆路由图",
+      "min_physical_days": 5,
+      "supply_lead_days": 0,
+      "baseline_due_day": 17,
+      "planned_start": 8,
+      "planned_end": 15,
+      "is_critical": false,
+      "is_frozen": false,
+      "modes": [
+        {
+          "mode_id": "normal",
+          "duration_days": 7,
+          "man_hours_per_day": 5.0,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 0.0
+        },
+        {
+          "mode_id": "parallel",
+          "duration_days": 6,
+          "man_hours_per_day": 5.5,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 3.0
+        },
+        {
+          "mode_id": "expedite",
+          "duration_days": 5,
+          "man_hours_per_day": 6.2,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 6.0
+        }
+      ]
+    },
+    {
+      "task_id": "DF-2026-004_T13",
+      "project_id": "DF-2026-004",
+      "wbs_code": "P5-工艺总装方案",
+      "task_name": "机舱总装工艺与发运包装方案",
+      "stage": "并行支线",
+      "department": "工艺",
+      "dependency_type": "顺序依赖项",
+      "predecessors": [
+        "DF-2026-004_T04",
+        "DF-2026-004_T09"
+      ],
+      "external_input_day": null,
+      "external_input_name": null,
+      "min_physical_days": 2,
+      "supply_lead_days": 12,
+      "baseline_due_day": 46,
+      "planned_start": 43,
+      "planned_end": 47,
+      "is_critical": true,
+      "is_frozen": false,
+      "modes": [
+        {
+          "mode_id": "normal",
+          "duration_days": 4,
+          "man_hours_per_day": 6.0,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 0.0
+        },
+        {
+          "mode_id": "parallel",
+          "duration_days": 3,
+          "man_hours_per_day": 6.6,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 3.0
+        },
+        {
+          "mode_id": "expedite",
+          "duration_days": 2,
+          "man_hours_per_day": 7.5,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 6.0
+        }
+      ]
+    },
+    {
+      "task_id": "DF-2026-005_T01",
+      "project_id": "DF-2026-005",
+      "wbs_code": "S1-一启配置冻结",
+      "task_name": "一级启动会纪要与技术配置冻结",
+      "stage": "主线-一启",
+      "department": "机械",
+      "dependency_type": "顺序依赖项",
+      "predecessors": [],
+      "external_input_day": null,
+      "external_input_name": null,
+      "min_physical_days": 2,
+      "supply_lead_days": 0,
+      "baseline_due_day": 6,
+      "planned_start": 2,
+      "planned_end": 5,
+      "is_critical": true,
+      "is_frozen": true,
+      "modes": [
+        {
+          "mode_id": "normal",
+          "duration_days": 3,
+          "man_hours_per_day": 6.0,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 0.0
+        },
+        {
+          "mode_id": "parallel",
+          "duration_days": 2,
+          "man_hours_per_day": 6.6,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 3.0
+        },
+        {
+          "mode_id": "expedite",
+          "duration_days": 2,
+          "man_hours_per_day": 7.5,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 6.0
+        }
+      ]
+    },
+    {
+      "task_id": "DF-2026-005_T02",
+      "project_id": "DF-2026-005",
+      "wbs_code": "S2-载荷输出",
+      "task_name": "风能整机DLC载荷仿真与输出",
+      "stage": "主线-一启",
+      "department": "风能",
+      "dependency_type": "顺序依赖项",
+      "predecessors": [
+        "DF-2026-005_T01"
+      ],
+      "external_input_day": null,
+      "external_input_name": null,
+      "min_physical_days": 5,
+      "supply_lead_days": 25,
+      "baseline_due_day": 13,
+      "planned_start": 5,
+      "planned_end": 12,
+      "is_critical": true,
+      "is_frozen": false,
+      "modes": [
+        {
+          "mode_id": "normal",
+          "duration_days": 7,
+          "man_hours_per_day": 6.0,
+          "compute_cores_needed": 48,
+          "extra_cost_wan": 0.0
+        },
+        {
+          "mode_id": "parallel",
+          "duration_days": 5,
+          "man_hours_per_day": 6.6,
+          "compute_cores_needed": 48,
+          "extra_cost_wan": 4.5
+        },
+        {
+          "mode_id": "expedite",
+          "duration_days": 5,
+          "man_hours_per_day": 7.5,
+          "compute_cores_needed": 36,
+          "extra_cost_wan": 10.5
+        }
+      ]
+    },
+    {
+      "task_id": "DF-2026-005_T03",
+      "project_id": "DF-2026-005",
+      "wbs_code": "S2-基础载荷与锚栓BOM",
+      "task_name": "基础载荷报告与锚栓组件BOM发布",
+      "stage": "主线-基础塔筒",
+      "department": "塔架",
+      "dependency_type": "顺序依赖项",
+      "predecessors": [
+        "DF-2026-005_T02"
+      ],
+      "external_input_day": null,
+      "external_input_name": null,
+      "min_physical_days": 3,
+      "supply_lead_days": 22,
+      "baseline_due_day": 17,
+      "planned_start": 12,
+      "planned_end": 17,
+      "is_critical": true,
+      "is_frozen": false,
+      "modes": [
+        {
+          "mode_id": "normal",
+          "duration_days": 5,
+          "man_hours_per_day": 8.0,
+          "compute_cores_needed": 24,
+          "extra_cost_wan": 0.0
+        },
+        {
+          "mode_id": "parallel",
+          "duration_days": 4,
+          "man_hours_per_day": 8.8,
+          "compute_cores_needed": 24,
+          "extra_cost_wan": 3.5
+        },
+        {
+          "mode_id": "expedite",
+          "duration_days": 3,
+          "man_hours_per_day": 10.0,
+          "compute_cores_needed": 18,
+          "extra_cost_wan": 7.5
+        }
+      ]
+    },
+    {
+      "task_id": "DF-2026-005_T04",
+      "project_id": "DF-2026-005",
+      "wbs_code": "S3-塔筒筒体图",
+      "task_name": "钢塔筒体生产图纸发布",
+      "stage": "主线-基础塔筒",
+      "department": "塔架",
+      "dependency_type": "顺序依赖项",
+      "predecessors": [
+        "DF-2026-005_T03"
+      ],
+      "external_input_day": null,
+      "external_input_name": null,
+      "min_physical_days": 4,
+      "supply_lead_days": 30,
+      "baseline_due_day": 22,
+      "planned_start": 17,
+      "planned_end": 22,
+      "is_critical": true,
+      "is_frozen": false,
+      "modes": [
+        {
+          "mode_id": "normal",
+          "duration_days": 5,
+          "man_hours_per_day": 8.0,
+          "compute_cores_needed": 24,
+          "extra_cost_wan": 0.0
+        },
+        {
+          "mode_id": "parallel",
+          "duration_days": 4,
+          "man_hours_per_day": 8.8,
+          "compute_cores_needed": 24,
+          "extra_cost_wan": 4.0
+        },
+        {
+          "mode_id": "expedite",
+          "duration_days": 4,
+          "man_hours_per_day": 10.0,
+          "compute_cores_needed": 18,
+          "extra_cost_wan": 8.5
+        }
+      ]
+    },
+    {
+      "task_id": "DF-2026-005_T05",
+      "project_id": "DF-2026-005",
+      "wbs_code": "S2-第三方载荷校核",
+      "task_name": "内部载荷复核与归档",
+      "stage": "主线-一启",
+      "department": "风能",
+      "dependency_type": "顺序依赖项",
+      "predecessors": [
+        "DF-2026-005_T02"
+      ],
+      "external_input_day": null,
+      "external_input_name": null,
+      "min_physical_days": 4,
+      "supply_lead_days": 0,
+      "baseline_due_day": 20,
+      "planned_start": 12,
+      "planned_end": 18,
+      "is_critical": true,
+      "is_frozen": false,
+      "modes": [
+        {
+          "mode_id": "normal",
+          "duration_days": 6,
+          "man_hours_per_day": 4.0,
+          "compute_cores_needed": 16,
+          "extra_cost_wan": 0.0
+        },
+        {
+          "mode_id": "parallel",
+          "duration_days": 4,
+          "man_hours_per_day": 4.4,
+          "compute_cores_needed": 16,
+          "extra_cost_wan": 5.0
+        },
+        {
+          "mode_id": "expedite",
+          "duration_days": 4,
+          "man_hours_per_day": 5.0,
+          "compute_cores_needed": 12,
+          "extra_cost_wan": 12.0
+        }
+      ]
+    },
+    {
+      "task_id": "DF-2026-005_T06",
+      "project_id": "DF-2026-005",
+      "wbs_code": "S2-长周期BOM定版",
+      "task_name": "主轴承/齿轮箱/发电机长周期BOM定版",
+      "stage": "主线-二启主要BOM",
+      "department": "机械",
+      "dependency_type": "顺序依赖项",
+      "predecessors": [
+        "DF-2026-005_T02"
+      ],
+      "external_input_day": null,
+      "external_input_name": null,
+      "min_physical_days": 2,
+      "supply_lead_days": 28,
+      "baseline_due_day": 16,
+      "planned_start": 12,
+      "planned_end": 16,
+      "is_critical": true,
+      "is_frozen": false,
+      "modes": [
+        {
+          "mode_id": "normal",
+          "duration_days": 4,
+          "man_hours_per_day": 6.0,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 0.0
+        },
+        {
+          "mode_id": "parallel",
+          "duration_days": 3,
+          "man_hours_per_day": 6.6,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 3.5
+        },
+        {
+          "mode_id": "expedite",
+          "duration_days": 2,
+          "man_hours_per_day": 7.5,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 7.0
+        }
+      ]
+    },
+    {
+      "task_id": "DF-2026-005_T07",
+      "project_id": "DF-2026-005",
+      "wbs_code": "S3-叶片BOM发布",
+      "task_name": "叶片气动结构适配与BOM发布",
+      "stage": "主线-二启主要BOM",
+      "department": "叶片",
+      "dependency_type": "顺序依赖项",
+      "predecessors": [
+        "DF-2026-005_T02"
+      ],
+      "external_input_day": null,
+      "external_input_name": null,
+      "min_physical_days": 3,
+      "supply_lead_days": 32,
+      "baseline_due_day": 17,
+      "planned_start": 12,
+      "planned_end": 17,
+      "is_critical": false,
+      "is_frozen": false,
+      "modes": [
+        {
+          "mode_id": "normal",
+          "duration_days": 5,
+          "man_hours_per_day": 6.0,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 0.0
+        },
+        {
+          "mode_id": "parallel",
+          "duration_days": 4,
+          "man_hours_per_day": 6.6,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 3.5
+        },
+        {
+          "mode_id": "expedite",
+          "duration_days": 3,
+          "man_hours_per_day": 7.5,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 7.5
+        }
+      ]
+    },
+    {
+      "task_id": "DF-2026-005_T08",
+      "project_id": "DF-2026-005",
+      "wbs_code": "S3-电梯附件定标",
+      "task_name": "塔筒免爬器/电梯及附件接口定标",
+      "stage": "主线-电梯附件",
+      "department": "机械",
+      "dependency_type": "顺序依赖项",
+      "predecessors": [
+        "DF-2026-005_T03"
+      ],
+      "external_input_day": null,
+      "external_input_name": null,
+      "min_physical_days": 3,
+      "supply_lead_days": 18,
+      "baseline_due_day": 22,
+      "planned_start": 17,
+      "planned_end": 22,
+      "is_critical": false,
+      "is_frozen": false,
+      "modes": [
+        {
+          "mode_id": "normal",
+          "duration_days": 5,
+          "man_hours_per_day": 5.0,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 0.0
+        },
+        {
+          "mode_id": "parallel",
+          "duration_days": 4,
+          "man_hours_per_day": 5.5,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 3.0
+        },
+        {
+          "mode_id": "expedite",
+          "duration_days": 3,
+          "man_hours_per_day": 6.2,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 6.0
+        }
+      ]
+    },
+    {
+      "task_id": "DF-2026-005_T09",
+      "project_id": "DF-2026-005",
+      "wbs_code": "S4-二启主要BOM",
+      "task_name": "二级启动会主要部件BOM发布(海外防沙尘/超合同专项)",
+      "stage": "主线-二启主要BOM",
+      "department": "机械",
+      "dependency_type": "顺序依赖项",
+      "predecessors": [
+        "DF-2026-005_T06",
+        "DF-2026-005_T08"
+      ],
+      "external_input_day": null,
+      "external_input_name": null,
+      "min_physical_days": 4,
+      "supply_lead_days": 24,
+      "baseline_due_day": 20,
+      "planned_start": 16,
+      "planned_end": 22,
+      "is_critical": true,
+      "is_frozen": false,
+      "modes": [
+        {
+          "mode_id": "normal",
+          "duration_days": 6,
+          "man_hours_per_day": 8.0,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 0.0
+        },
+        {
+          "mode_id": "parallel",
+          "duration_days": 4,
+          "man_hours_per_day": 8.8,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 4.5
+        },
+        {
+          "mode_id": "expedite",
+          "duration_days": 4,
+          "man_hours_per_day": 10.0,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 8.5
+        }
+      ]
+    },
+    {
+      "task_id": "DF-2026-005_T10",
+      "project_id": "DF-2026-005",
+      "wbs_code": "P1-控制策略适配",
+      "task_name": "控制策略与并网导则仿真适配",
+      "stage": "并行支线",
+      "department": "控制",
+      "dependency_type": "顺序依赖项",
+      "predecessors": [
+        "DF-2026-005_T02"
+      ],
+      "external_input_day": null,
+      "external_input_name": null,
+      "min_physical_days": 3,
+      "supply_lead_days": 0,
+      "baseline_due_day": 20,
+      "planned_start": 12,
+      "planned_end": 20,
+      "is_critical": false,
+      "is_frozen": false,
+      "modes": [
+        {
+          "mode_id": "normal",
+          "duration_days": 8,
+          "man_hours_per_day": 6.0,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 0.0
+        },
+        {
+          "mode_id": "parallel",
+          "duration_days": 6,
+          "man_hours_per_day": 6.6,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 3.5
+        },
+        {
+          "mode_id": "expedite",
+          "duration_days": 5,
+          "man_hours_per_day": 7.5,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 7.0
+        }
+      ]
+    },
+    {
+      "task_id": "DF-2026-005_T11",
+      "project_id": "DF-2026-005",
+      "wbs_code": "P2-电气一次图纸",
+      "task_name": "电气柜体与并网接口图纸",
+      "stage": "并行支线",
+      "department": "电气",
+      "dependency_type": "顺序依赖项",
+      "predecessors": [
+        "DF-2026-005_T06"
+      ],
+      "external_input_day": null,
+      "external_input_name": null,
+      "min_physical_days": 3,
+      "supply_lead_days": 15,
+      "baseline_due_day": 21,
+      "planned_start": 16,
+      "planned_end": 21,
+      "is_critical": false,
+      "is_frozen": false,
+      "modes": [
+        {
+          "mode_id": "normal",
+          "duration_days": 5,
+          "man_hours_per_day": 6.0,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 0.0
+        },
+        {
+          "mode_id": "parallel",
+          "duration_days": 4,
+          "man_hours_per_day": 6.6,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 3.0
+        },
+        {
+          "mode_id": "expedite",
+          "duration_days": 3,
+          "man_hours_per_day": 7.5,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 6.5
+        }
+      ]
+    },
+    {
+      "task_id": "DF-2026-005_T12",
+      "project_id": "DF-2026-005",
+      "wbs_code": "P4-风场通讯图",
+      "task_name": "风场通讯图初版与SCADA点表",
+      "stage": "并行支线",
+      "department": "智慧",
+      "dependency_type": "外部触发并行项",
+      "predecessors": [
+        "DF-2026-005_T01"
+      ],
+      "external_input_day": 6,
+      "external_input_name": "光缆路由图",
+      "min_physical_days": 5,
+      "supply_lead_days": 0,
+      "baseline_due_day": 15,
+      "planned_start": 6,
+      "planned_end": 13,
+      "is_critical": false,
+      "is_frozen": false,
+      "modes": [
+        {
+          "mode_id": "normal",
+          "duration_days": 7,
+          "man_hours_per_day": 5.0,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 0.0
+        },
+        {
+          "mode_id": "parallel",
+          "duration_days": 6,
+          "man_hours_per_day": 5.5,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 3.0
+        },
+        {
+          "mode_id": "expedite",
+          "duration_days": 5,
+          "man_hours_per_day": 6.2,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 6.0
+        }
+      ]
+    },
+    {
+      "task_id": "DF-2026-005_T13",
+      "project_id": "DF-2026-005",
+      "wbs_code": "P5-工艺总装方案",
+      "task_name": "机舱总装工艺与发运包装方案",
+      "stage": "并行支线",
+      "department": "工艺",
+      "dependency_type": "顺序依赖项",
+      "predecessors": [
+        "DF-2026-005_T04",
+        "DF-2026-005_T09"
+      ],
+      "external_input_day": null,
+      "external_input_name": null,
+      "min_physical_days": 2,
+      "supply_lead_days": 12,
+      "baseline_due_day": 26,
+      "planned_start": 22,
+      "planned_end": 26,
+      "is_critical": true,
+      "is_frozen": false,
+      "modes": [
+        {
+          "mode_id": "normal",
+          "duration_days": 4,
+          "man_hours_per_day": 6.0,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 0.0
+        },
+        {
+          "mode_id": "parallel",
+          "duration_days": 3,
+          "man_hours_per_day": 6.6,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 3.0
+        },
+        {
+          "mode_id": "expedite",
+          "duration_days": 2,
+          "man_hours_per_day": 7.5,
+          "compute_cores_needed": 0,
+          "extra_cost_wan": 6.0
+        }
+      ]
+    }
+  ]
+}
