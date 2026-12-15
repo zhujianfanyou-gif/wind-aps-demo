@@ -1,0 +1,331 @@
+/* ==========================================================================
+   东方风电（DEC）技术准备 APS 调度中枢 — Design Tokens (P0)
+   说明：--brand 取自用户提供之东方蓝标准色卡 #003990 (RGB 0, 57, 144)。
+        如有最新官方 VI 规范，直接替换此处变量即可全局生效。
+   ========================================================================== */
+
+:root,
+[data-theme="dark"] {
+  /* 品牌色（东方蓝） */
+  --brand: #003990;
+  --brand-hover: #0a4db8;
+  --brand-soft: rgba(0, 57, 144, 0.28);
+  --brand-border: #1e56b5;
+  --brand-accent: #3898ec;
+
+  /* 深色“调度模式”中性阶梯（非纯黑，精密仪表质感） */
+  --bg-canvas: #0b111d;
+  --bg-surface: #121a29;
+  --bg-elevated: #182235;
+  --bg-subtle: #0e1624;
+  --border-default: #223047;
+  --border-strong: #324666;
+  --grid-line: rgba(148, 163, 184, 0.12);
+
+  /* 文字色 */
+  --text-primary: #e8eef7;
+  --text-secondary: #9cb0cc;
+  --text-muted: #6c82a3;
+  --text-on-brand: #ffffff;
+
+  /* 语义状态色（严格三档，仅用于状态表达） */
+  --ok: #22c55e;
+  --ok-bg: rgba(34, 197, 94, 0.14);
+  --ok-border: rgba(34, 197, 94, 0.35);
+
+  --warn: #f59e0b;
+  --warn-bg: rgba(245, 158, 11, 0.14);
+  --warn-border: rgba(245, 158, 11, 0.38);
+
+  --risk: #ef4444;
+  --risk-bg: rgba(239, 68, 68, 0.15);
+  --risk-border: rgba(239, 68, 68, 0.42);
+
+  /* 帕累托 A / B / C 三方案固定色（全系统统一） */
+  --plan-a: #3b82f6;
+  --plan-b: #10b981;
+  --plan-c: #f59e0b;
+
+  /* 统一几何与字体 */
+  --radius: 4px;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --font-sans: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+[data-theme="light"] {
+  /* 品牌色（东方蓝） */
+  --brand: #003990;
+  --brand-hover: #002d73;
+  --brand-soft: rgba(0, 57, 144, 0.08);
+  --brand-border: #003990;
+  --brand-accent: #1d6fd6;
+
+  /* 浅色“作业模式”中性阶梯 */
+  --bg-canvas: #f2f5f9;
+  --bg-surface: #ffffff;
+  --bg-elevated: #f8fafc;
+  --bg-subtle: #edf1f7;
+  --border-default: #d6dfe9;
+  --border-strong: #b6c4d6;
+  --grid-line: rgba(15, 23, 42, 0.08);
+
+  /* 文字色 */
+  --text-primary: #0f1c30;
+  --text-secondary: #43556e;
+  --text-muted: #6e8098;
+  --text-on-brand: #ffffff;
+
+  /* 语义状态色 */
+  --ok: #15803d;
+  --ok-bg: #dcfce7;
+  --ok-border: #86efac;
+
+  --warn: #b45309;
+  --warn-bg: #fef3c7;
+  --warn-border: #fcd34d;
+
+  --risk: #b91c1c;
+  --risk-bg: #fee2e2;
+  --risk-border: #fca5a5;
+
+  /* 帕累托 A / B / C 三方案固定色 */
+  --plan-a: #003990;
+  --plan-b: #0f766e;
+  --plan-c: #d97706;
+
+  --shadow-sm: 0 1px 2px rgba(15, 28, 48, 0.06);
+}
+
+/* 基础重置与精密工程排版 */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+.num,
+.mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.panel {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+}
+
+.panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border-default);
+}
+
+.panel-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.panel-title::before {
+  content: "";
+  display: inline-block;
+  width: 2px;
+  height: 14px;
+  background: var(--brand-accent);
+  border-radius: 1px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: var(--radius);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background: var(--brand);
+  color: var(--text-on-brand);
+  border-color: var(--brand-border);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--brand-hover);
+}
+
+.btn-secondary {
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  border-color: var(--border-default);
+}
+
+.btn-secondary:hover:not(:disabled) {
+  border-color: var(--border-strong);
+  background: var(--bg-subtle);
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  color: var(--text-secondary);
+  background: transparent;
+  border: 1px solid transparent;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 500;
+  text-align: left;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.nav-item:hover {
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+}
+
+.nav-item.active {
+  background: var(--brand-soft);
+  color: var(--text-primary);
+  border-color: var(--brand-border);
+  font-weight: 600;
+}
+
+.status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.status-dot.ok { background: var(--ok); }
+.status-dot.warn { background: var(--warn); }
+.status-dot.risk { background: var(--risk); }
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: var(--radius);
+  font-size: 12px;
+  font-weight: 600;
+  border: 1px solid transparent;
+}
+
+.badge-ok { background: var(--ok-bg); color: var(--ok); border-color: var(--ok-border); }
+.badge-warn { background: var(--warn-bg); color: var(--warn); border-color: var(--warn-border); }
+.badge-risk { background: var(--risk-bg); color: var(--risk); border-color: var(--risk-border); }
+.badge-neutral { background: var(--bg-elevated); color: var(--text-secondary); border-color: var(--border-default); }
+
+/* 冻结区工程斜纹底纹 */
+.frozen-zone {
+  background: repeating-linear-gradient(
+    -45deg,
+    rgba(148, 163, 184, 0.14),
+    rgba(148, 163, 184, 0.14) 6px,
+    transparent 6px,
+    transparent 12px
+  );
+}
+
+/* 不确定阶段流动细线（仅在服务端真实求解等待时显示，不造假百分比） */
+@keyframes indeterminateSlide {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(300%); }
+}
+
+.progress-indeterminate {
+  position: relative;
+  height: 2px;
+  background: var(--border-default);
+  overflow: hidden;
+}
+
+.progress-indeterminate::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 35%;
+  background: var(--brand-accent);
+  animation: indeterminateSlide 1.4s linear infinite;
+}
+
+/* 表格工业风格 */
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.data-table th {
+  text-align: left;
+  padding: 8px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  background: var(--bg-subtle);
+  border-bottom: 1px solid var(--border-default);
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+
+.data-table td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border-default);
+  color: var(--text-primary);
+}
+
+.data-table tbody tr:hover {
+  background: var(--bg-elevated);
+}
+
+/* 表单输入统一适配双主题 */
+.ctrl-input {
+  background: var(--bg-subtle);
+  color: var(--text-primary);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius);
+  padding: 4px 8px;
+  font-size: 12px;
+}
+
+.ctrl-input:focus {
+  outline: none;
+  border-color: var(--brand-accent);
+}

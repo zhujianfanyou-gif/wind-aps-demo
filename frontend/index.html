@@ -1,467 +1,751 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>风电工程技术准备 APS 多目标排期决策舱</title>
+  <title>东方风电 · 技术准备 APS 多目标排期决策舱</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
-  <style>
-    .frozen-zone {
-      background: repeating-linear-gradient(
-        -45deg,
-        rgba(148, 163, 184, 0.18),
-        rgba(148, 163, 184, 0.18) 6px,
-        rgba(226, 232, 240, 0.35) 6px,
-        rgba(226, 232, 240, 0.35) 12px
-      );
-    }
-    .tab-btn.active {
-      border-bottom: 3px solid #2563eb;
-      color: #1d4ed8;
-      font-weight: 600;
-    }
-  </style>
+  <link rel="stylesheet" href="./css/tokens.css" />
 </head>
-<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col">
-  <!-- 顶部全局控制栏 -->
-  <header class="bg-[#0B1F3A] text-white shadow-md sticky top-0 z-30">
-    <div class="max-w-[1440px] mx-auto px-5 py-3 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <div class="w-9 h-9 rounded-lg bg-sky-500/20 border border-sky-400/40 flex items-center justify-center font-bold text-sky-300">APS</div>
-        <div>
-          <h1 class="text-base md:text-lg font-bold tracking-wide">风电工程技术准备 APS 多目标排期决策舱</h1>
-          <p class="text-[11px] text-slate-300">有限能力同步排程（FCS + CP-SAT + NSGA-II）· 量化成本决策平台</p>
+<body class="min-h-screen flex flex-col">
+  <!-- 顶部东方蓝标识线 -->
+  <div style="height:3px; background: var(--brand);"></div>
+
+  <!-- 顶栏：系统名 | 项目组合 | 基线徽章 | 运行优化 | 主题 | 更多 -->
+  <header class="sticky top-0 z-30 border-b" style="background: var(--bg-surface); border-color: var(--border-default);">
+    <div class="px-4 h-14 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3 min-w-0">
+        <!-- DEC 东方蓝工程标识 -->
+        <div class="w-8 h-8 rounded flex items-center justify-center shrink-0" style="background: var(--brand); color: #fff;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="2.2"></circle>
+            <path d="M12 9.8V3l2.5 3.5"></path>
+            <path d="M13.9 13.1l5.9 3.4-4.2.5"></path>
+            <path d="M10.1 13.1l-5.9 3.4 1.7-3.9"></path>
+          </svg>
         </div>
-        <span id="baselineBadge" class="ml-2 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-500/20 text-amber-300 border border-amber-400/40">草稿态</span>
+        <div class="truncate">
+          <div class="flex items-center gap-2">
+            <span class="font-semibold text-[15px] tracking-tight" style="color: var(--text-primary);">东方风电 · 技术准备 APS 多目标排期决策舱</span>
+            <span id="baselineBadge" class="badge badge-warn">草稿态</span>
+          </div>
+          <div id="portfolioSummary" class="text-[12px] truncate" style="color: var(--text-muted);">载入在执风电项目组合中...</div>
+        </div>
       </div>
 
-      <div class="flex flex-wrap items-center gap-2">
-        <button id="btnOptimize" class="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-xs md:text-sm font-semibold shadow transition">
-          ▶ 运行多目标 APS 优化
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="btnOptimize" class="btn btn-primary">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>
+          <span>运行 APS 优化</span>
         </button>
-        <button id="btnWhatIf" class="px-4 py-2 rounded-lg bg-orange-500 hover:bg-orange-400 text-xs md:text-sm font-semibold shadow transition">
-          ⚡ 一键模拟：插入“三峡福建 200MW 海上 10MW”紧急订单
+
+        <button id="btnThemeToggle" class="btn btn-secondary" title="切换调度暗色 / 作业浅色模式">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path></svg>
+          <span id="themeLabel">作业浅色</span>
         </button>
-        <button id="btnReset" class="px-3 py-2 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs md:text-sm text-slate-200 transition">
-          ↺ 重置演示数据
-        </button>
+
+        <div class="relative">
+          <button id="btnMoreMenu" class="btn btn-secondary" title="更多操作">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="5" r="1.5"></circle><circle cx="12" cy="12" r="1.5"></circle><circle cx="12" cy="19" r="1.5"></circle></svg>
+          </button>
+          <div id="moreDropdown" class="hidden absolute right-0 mt-1 w-44 panel py-1 z-50">
+            <button id="btnReset" class="w-full text-left px-3 py-2 text-xs hover:opacity-80 flex items-center gap-2" style="color: var(--text-primary);">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path><path d="M3 3v5h5"></path></svg>
+              <span>重置演示数据</span>
+            </button>
+          </div>
+        </div>
       </div>
     </div>
 
-    <!-- Tab 导航栏 -->
-    <nav class="bg-white text-slate-600 border-b border-slate-200">
-      <div class="max-w-[1440px] mx-auto px-5 flex gap-6 text-sm overflow-x-auto">
-        <button class="tab-btn active py-3 whitespace-nowrap" data-tab="tab1">1. 偏差全景预警与卡点溯源</button>
-        <button class="tab-btn py-3 whitespace-nowrap" data-tab="tab2">2. 多维资源负荷热力图（齿轮组）</button>
-        <button class="tab-btn py-3 whitespace-nowrap" data-tab="tab3">3. 帕累托前沿决策舱 & What-If 沙盘</button>
-        <button class="tab-btn py-3 whitespace-nowrap" data-tab="tab4">4. 交互式防呆甘特图 & V1.0 基线发布</button>
-        <button class="tab-btn py-3 whitespace-nowrap text-blue-700 font-semibold" data-tab="tab5">5. 研发全流程计算引擎（BU-1～BU-7）</button>
+    <!-- 真实请求阶段指示条（不造假百分比） -->
+    <div id="solveStageBar" class="hidden border-t px-4 py-1.5 text-xs flex items-center justify-between" style="background: var(--bg-subtle); border-color: var(--border-default);">
+      <div class="flex items-center gap-4">
+        <span id="stageText" style="color: var(--brand-accent);">规则排程与偏差识别 → 多目标寻优与约束修复（服务端计算中）→ 生成帕累托前沿</span>
       </div>
-    </nav>
+      <div id="solveStageLine" class="w-40 progress-indeterminate"></div>
+    </div>
   </header>
 
-  <!-- Toast 通知 -->
-  <div id="toastContainer" class="fixed top-20 right-5 z-50 flex flex-col gap-2 max-w-md"></div>
+  <!-- Toast 通知（最多 2 条，3 秒消失） -->
+  <div id="toastContainer" class="fixed top-16 right-4 z-50 flex flex-col gap-2 max-w-sm"></div>
 
-  <main class="max-w-[1440px] w-full mx-auto px-5 py-5 flex-1">
-    <!-- Tab 1: 偏差全景预警与卡点溯源看板 -->
-    <section id="tab1" class="tab-panel space-y-4">
-      <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200">
-          <div class="text-xs text-slate-500">在执并行项目数</div>
-          <div id="kpiProjects" class="text-2xl font-bold text-slate-900 mt-1">-</div>
-        </div>
-        <div class="bg-white rounded-xl p-4 shadow-sm border border-red-200">
-          <div class="text-xs text-red-600 font-medium">红色重大偏差数</div>
-          <div id="kpiRed" class="text-2xl font-bold text-red-600 mt-1">-</div>
-        </div>
-        <div class="bg-white rounded-xl p-4 shadow-sm border border-amber-200">
-          <div class="text-xs text-amber-600 font-medium">黄色一般偏差数</div>
-          <div id="kpiYellow" class="text-2xl font-bold text-amber-600 mt-1">-</div>
-        </div>
-        <div class="bg-white rounded-xl p-4 shadow-sm border border-blue-200">
-          <div class="text-xs text-blue-700 font-medium">当前全院瓶颈专业</div>
-          <div id="kpiBottleneck" class="text-lg font-bold text-blue-800 mt-1">-</div>
-        </div>
+  <!-- 主体：左侧业务顺序导航 + 右侧工作区 -->
+  <div class="flex flex-1 min-h-0">
+    <aside id="leftNav" class="w-56 shrink-0 border-r p-3 flex flex-col justify-between" style="background: var(--bg-surface); border-color: var(--border-default);">
+      <nav class="space-y-1">
+        <div class="px-2 pb-1 text-[11px] font-semibold uppercase tracking-wider" style="color: var(--text-muted);">技术准备业务主线</div>
+
+        <button class="nav-item active" data-view="overview">
+          <span class="flex items-center gap-2">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+            <span>1. 全局态势</span>
+          </span>
+          <span id="dotOverview" class="status-dot"></span>
+        </button>
+
+        <button class="nav-item" data-view="rd_flow">
+          <span class="flex items-center gap-2">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="5" cy="12" r="2.5"></circle><circle cx="19" cy="6" r="2.5"></circle><circle cx="19" cy="18" r="2.5"></circle><path d="M7.5 11L16.5 7M7.5 13l9 4"></path></svg>
+            <span>2. 研发流程 (BU-1~5)</span>
+          </span>
+          <span id="dotRdFlow" class="status-dot ok"></span>
+        </button>
+
+        <button class="nav-item" data-view="resources">
+          <span class="flex items-center gap-2">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 3v18h18"></path><rect x="7" y="10" width="3" height="7"></rect><rect x="12" y="6" width="3" height="11"></rect><rect x="17" y="13" width="3" height="4"></rect></svg>
+            <span>3. 资源与瓶颈</span>
+          </span>
+          <span id="dotResources" class="status-dot"></span>
+        </button>
+
+        <button class="nav-item" data-view="optimize">
+          <span class="flex items-center gap-2">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="7" cy="17" r="2"></circle><circle cx="12" cy="11" r="2"></circle><circle cx="18" cy="6" r="2"></circle><path d="M8.5 15.5l2-3M13.5 9.8l3-2.6"></path></svg>
+            <span>4. 优化决策</span>
+          </span>
+          <span id="dotOptimize" class="status-dot"></span>
+        </button>
+
+        <button class="nav-item" data-view="schedule">
+          <span class="flex items-center gap-2">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 6h10M8 12h12M6 18h8"></path></svg>
+            <span>5. 排程与发布 (BU-6/7)</span>
+          </span>
+          <span id="dotSchedule" class="status-dot"></span>
+        </button>
+      </nav>
+
+      <div class="pt-3 border-t text-[11px] space-y-1" style="border-color: var(--border-default); color: var(--text-muted);">
+        <div class="flex justify-between"><span>当前采纳方案</span><b id="navActivePlan" class="num" style="color: var(--text-primary);">未求解</b></div>
+        <div class="flex justify-between"><span>东方蓝主色</span><span class="num">#003990</span></div>
       </div>
+    </aside>
 
-      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4">
-        <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
-          <h2 class="font-bold text-slate-800 text-sm">技术准备计划偏差明细表（点击红/黄行查看上游溯源链）</h2>
-          <div class="flex items-center gap-2 text-xs">
-            <select id="filterProject" class="border border-slate-300 rounded px-2 py-1">
-              <option value="">全部工程号</option>
-            </select>
-            <select id="filterAlert" class="border border-slate-300 rounded px-2 py-1">
-              <option value="">全部预警等级</option>
-              <option value="红色">红色</option>
-              <option value="黄色">黄色</option>
-              <option value="绿色">绿色</option>
-            </select>
+    <!-- 右侧主工作区 -->
+    <main class="flex-1 min-w-0 p-4 overflow-y-auto space-y-4">
+      <!-- ① 全局态势 -->
+      <section id="view-overview" class="view-panel space-y-4">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="panel p-4">
+            <div class="text-xs" style="color: var(--text-secondary);">在执并行项目数</div>
+            <div class="mt-1 flex items-baseline gap-1">
+              <span id="kpiProjects" class="num text-[28px] font-bold leading-none">-</span>
+              <span class="text-xs" style="color: var(--text-muted);">个</span>
+            </div>
+            <div id="kpiProjectsSub" class="mt-2 text-[11px]" style="color: var(--text-muted);">尚未运行优化</div>
+          </div>
+
+          <div class="panel p-4">
+            <div class="text-xs" style="color: var(--risk);">红色重大偏差</div>
+            <div class="mt-1 flex items-baseline gap-1">
+              <span id="kpiRed" class="num text-[28px] font-bold leading-none" style="color: var(--risk);">-</span>
+              <span class="text-xs" style="color: var(--text-muted);">项</span>
+            </div>
+            <div id="kpiRedSub" class="mt-2 text-[11px]" style="color: var(--text-muted);">尚未运行优化</div>
+          </div>
+
+          <div class="panel p-4">
+            <div class="text-xs" style="color: var(--warn);">黄色一般偏差</div>
+            <div class="mt-1 flex items-baseline gap-1">
+              <span id="kpiYellow" class="num text-[28px] font-bold leading-none" style="color: var(--warn);">-</span>
+              <span class="text-xs" style="color: var(--text-muted);">项</span>
+            </div>
+            <div id="kpiYellowSub" class="mt-2 text-[11px]" style="color: var(--text-muted);">尚未运行优化</div>
+          </div>
+
+          <div class="panel p-4">
+            <div class="text-xs" style="color: var(--brand-accent);">全院瓶颈专业峰值负荷</div>
+            <div class="mt-1 flex items-baseline gap-1">
+              <span id="kpiBottleneckVal" class="num text-[28px] font-bold leading-none">-</span>
+              <span class="text-xs" style="color: var(--text-muted);">%</span>
+              <span id="kpiBottleneckDept" class="ml-1 text-xs font-semibold" style="color: var(--text-secondary);">-</span>
+            </div>
+            <div id="kpiBottleneckSub" class="mt-2 text-[11px]" style="color: var(--text-muted);">尚未运行优化</div>
           </div>
         </div>
-        <div class="overflow-x-auto max-h-[420px] overflow-y-auto">
-          <table class="w-full text-xs text-left border-collapse">
-            <thead class="bg-slate-50 text-slate-600 sticky top-0 border-b border-slate-200">
-              <tr>
-                <th class="py-2 px-3">工程号</th>
-                <th class="py-2 px-3">交付物</th>
-                <th class="py-2 px-3">责任专业</th>
-                <th class="py-2 px-3">T技</th>
-                <th class="py-2 px-3">T平</th>
-                <th class="py-2 px-3">ΔT</th>
-                <th class="py-2 px-3">ΔL</th>
-                <th class="py-2 px-3">预警等级</th>
-                <th class="py-2 px-3">根因分类</th>
-              </tr>
-            </thead>
-            <tbody id="deviationTableBody" class="divide-y divide-slate-100"></tbody>
-          </table>
-        </div>
-      </div>
 
-      <details open class="bg-white rounded-xl shadow-sm border border-slate-200 p-4">
-        <summary class="font-bold text-sm text-slate-800 cursor-pointer">📋 《外部提资与供应链卡点催办清单》</summary>
-        <div id="expediteListBox" class="mt-3 text-xs text-slate-600"></div>
-      </details>
-    </section>
-
-    <!-- Tab 2: 多维资源负荷热力图 -->
-    <section id="tab2" class="tab-panel hidden space-y-4">
-      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4">
-        <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
-          <div>
-            <h2 class="font-bold text-slate-800 text-sm">全院 8 大专业人力 + Bladed/Sesam 仿真算力同步耦合视图</h2>
-            <p class="text-xs text-slate-500">切换查看优化前撞车爆表（&gt;100% 标红）与 APS 削峰填谷后的负荷改善效果</p>
+        <!-- 中部：左项目泳道概览 + 右偏差 Top 8 -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div class="lg:col-span-7 panel">
+            <div class="panel-header">
+              <h2 class="panel-title">在执风电项目里程碑泳道（D1 – D60）</h2>
+              <span class="text-[11px]" style="color: var(--text-muted);">点击项目行进入甘特图定位</span>
+            </div>
+            <div id="projectSwimlanes" class="p-3 space-y-2"></div>
           </div>
-          <div class="inline-flex rounded-lg border border-slate-300 overflow-hidden text-xs font-semibold">
-            <button id="btnHeatBefore" class="px-4 py-1.5 bg-blue-600 text-white">优化前（初始排期）</button>
-            <button id="btnHeatAfter" class="px-4 py-1.5 bg-white text-slate-700 hover:bg-slate-50">优化后（APS 削峰填谷）</button>
+
+          <div class="lg:col-span-5 panel flex flex-col">
+            <div class="panel-header">
+              <h2 class="panel-title">偏差 Top 8 预警清单</h2>
+              <span class="text-[11px]" style="color: var(--text-muted);">点击行穿透上游溯源链</span>
+            </div>
+            <div class="overflow-y-auto max-h-[320px]">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>工程号</th>
+                    <th>交付物</th>
+                    <th>专业</th>
+                    <th>ΔT</th>
+                    <th>根因</th>
+                  </tr>
+                </thead>
+                <tbody id="topDeviationBody"></tbody>
+              </table>
+            </div>
           </div>
         </div>
-        <div id="heatmapContainer" class="w-full h-[460px]"></div>
-      </div>
-    </section>
 
-    <!-- Tab 3: 帕累托前沿决策舱 & What-If 沙盘 -->
-    <section id="tab3" class="tab-panel hidden space-y-4">
-      <div id="whatIfBanner" class="hidden bg-orange-50 border border-orange-300 rounded-xl p-4 text-xs text-orange-900"></div>
-      <div id="diagnosisBanner" class="hidden bg-red-50 border border-red-300 rounded-xl p-4 text-xs text-red-900"></div>
-
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <div class="lg:col-span-7 bg-white rounded-xl shadow-sm border border-slate-200 p-4">
-          <div id="paretoContainer" class="w-full h-[460px]"></div>
+        <!-- 底部：外部提资与供应链催办清单 -->
+        <div class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title">外部提资与供应链卡点催办清单</h2>
+          </div>
+          <div id="expediteTableBox" class="overflow-x-auto"></div>
         </div>
-        <div class="lg:col-span-5 space-y-3" id="anchorCardsBox">
-          <div class="bg-white rounded-xl p-6 text-center text-slate-500 text-sm border border-slate-200">
-            点击顶部【运行多目标 APS 优化】生成 A/B/C 三类成本决策方案。
+      </section>
+
+      <!-- ② 研发流程 (BU-1 ~ BU-5) -->
+      <section id="view-rd_flow" class="view-panel hidden space-y-4">
+        <div class="panel p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="panel-title">BU-1～BU-5 研发全流程参数推演工作台</h2>
+            <button id="btnRunRdCalc" class="btn btn-primary">重新计算 BU-1～BU-5</button>
+          </div>
+          <div class="grid grid-cols-2 md:grid-cols-6 gap-2 text-xs">
+            <label class="block">工程号<input id="rdProjId" value="DF-2026-003" class="ctrl-input mt-1 w-full num" /></label>
+            <label class="block">塔型<select id="rdTowerType" class="ctrl-input mt-1 w-full"><option value="混塔" selected>混塔</option><option value="钢塔">钢塔</option><option value="桁架塔">桁架塔</option><option value="单桩基础">单桩基础</option></select></label>
+            <label class="block">年均风速(m/s)<input id="rdProjWind" type="number" step="0.1" value="8.4" class="ctrl-input mt-1 w-full num" /></label>
+            <label class="block">设计边界风速<input id="rdDesignWind" type="number" step="0.1" value="8.0" class="ctrl-input mt-1 w-full num" /></label>
+            <label class="block">空气密度<input id="rdProjRho" type="number" step="0.01" value="1.21" class="ctrl-input mt-1 w-full num" /></label>
+            <label class="block">极端风速(m/s)<input id="rdProjVext" type="number" step="0.5" value="48.0" class="ctrl-input mt-1 w-full num" /></label>
+            <label class="block">湍流超限率Rover<input id="rdRover" type="number" step="0.02" value="0.08" class="ctrl-input mt-1 w-full num" /></label>
+            <label class="block">超限幅度aover<input id="rdAover" type="number" step="0.05" value="0.4" class="ctrl-input mt-1 w-full num" /></label>
+            <label class="block">DLC工况数<input id="rdDlcCount" type="number" value="1200" class="ctrl-input mt-1 w-full num" /></label>
+            <label class="block">并行核数<input id="rdCores" type="number" value="64" class="ctrl-input mt-1 w-full num" /></label>
+            <label class="block">强度余量(%)<input id="rdMargin" type="number" step="0.5" value="4.0" class="ctrl-input mt-1 w-full num" /></label>
+            <label class="block">机组台数N<input id="rdTurbineCount" type="number" value="36" class="ctrl-input mt-1 w-full num" /></label>
+            <label class="block">混塔模型到位日<input id="rdTowerModelDay" type="number" value="15" class="ctrl-input mt-1 w-full num" /></label>
+            <label class="block">选配数量<input id="rdOptionCount" type="number" value="3" class="ctrl-input mt-1 w-full num" /></label>
+            <label class="flex items-center gap-1.5 pt-4"><input id="rdThirdParty" type="checkbox" checked />需第三方校核</label>
+            <label class="flex items-center gap-1.5 pt-4"><input id="rdLoadUpdate" type="checkbox" />需更新载荷</label>
+            <label class="flex items-center gap-1.5 pt-4"><input id="rdDesignOpt" type="checkbox" checked />需优化改图</label>
+            <label class="flex items-center gap-1.5 pt-4"><input id="rdOutsourcedBlade" type="checkbox" />外购叶片(+5d)</label>
+            <label class="flex items-center gap-1.5"><input id="rdOverseas" type="checkbox" />海外项目</label>
+            <label class="flex items-center gap-1.5"><input id="rdOverContract" type="checkbox" />超合同需求</label>
           </div>
         </div>
-      </div>
-    </section>
+        <div id="rdLoadOutput" class="panel p-4 text-xs"></div>
+        <div id="rdBomOutput" class="panel p-4 text-xs"></div>
+      </section>
 
-    <!-- Tab 4: 交互式防呆甘特图 & V1.0 基线发布台 -->
-    <section id="tab4" class="tab-panel hidden space-y-4">
-      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3">
-        <div class="text-xs text-slate-600">
-          当前展示方案：<b id="activeSolutionLabel" class="text-blue-700">尚未选择</b>
-          <span class="ml-3 text-slate-400">斜纹灰区 = 未来1–3天冻结区 · 点击 -1天/+1天 实时触发硬约束防呆校验</span>
-        </div>
-        <div class="flex items-center gap-2">
-          <button id="btnExportCsv" class="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold shadow">
-            ⬇ 下载《偏差与成本决策表》(CSV)
-          </button>
-          <button id="btnOpenApprove" class="px-3.5 py-2 rounded-lg bg-[#0B1F3A] hover:bg-slate-800 text-white text-xs font-semibold shadow">
-            🔒 审批并冻结发布 V1.0 终版基线
-          </button>
-        </div>
-      </div>
-      <div id="ganttContainer"></div>
-    </section>
-
-    <!-- Tab 5: 研发全流程计算引擎（BU-1 ~ BU-7） -->
-    <section id="tab5" class="tab-panel hidden space-y-4">
-      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2 class="font-bold text-sm text-slate-800">BU-1～BU-5 研发全流程参数推演工作台（风参匹配 → 16档BOM → 里程碑A → 四批次与并行支线）</h2>
-            <p class="text-xs text-slate-500">修改任意风参、安全余量、第三方校核、塔型或机组台数，实时重新计算全流程期量</p>
+      <!-- ③ 资源与瓶颈 -->
+      <section id="view-resources" class="view-panel hidden space-y-4">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div class="lg:col-span-9 panel">
+            <div class="panel-header">
+              <h2 class="panel-title">多维共享资源日负荷热力图（8 专业人力 × Bladed/Sesam 算力）</h2>
+              <div class="inline-flex rounded border overflow-hidden text-xs" style="border-color: var(--border-default);">
+                <button data-hmode="before" class="hmode-btn px-3 py-1 font-medium">优化前</button>
+                <button data-hmode="after" class="hmode-btn px-3 py-1 font-medium">优化后</button>
+                <button data-hmode="diff" class="hmode-btn px-3 py-1 font-medium">差值</button>
+              </div>
+            </div>
+            <div id="heatmapContainer" class="w-full h-[460px] p-2"></div>
           </div>
-          <button id="btnRunRdCalc" class="px-4 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold shadow">
-            ⚡ 实时推演 BU-1～BU-5
-          </button>
-        </div>
-        <div class="grid grid-cols-2 md:grid-cols-6 gap-2 text-xs">
-          <label class="block">工程号<input id="rdProjId" value="DF-2026-003" class="mt-0.5 w-full border rounded px-2 py-1" /></label>
-          <label class="block">塔型<select id="rdTowerType" class="mt-0.5 w-full border rounded px-2 py-1"><option value="混塔" selected>混塔</option><option value="钢塔">钢塔</option><option value="桁架塔">桁架塔</option><option value="单桩基础">单桩基础</option></select></label>
-          <label class="block">年均风速(m/s)<input id="rdProjWind" type="number" step="0.1" value="8.4" class="mt-0.5 w-full border rounded px-2 py-1" /></label>
-          <label class="block">设计边界风速<input id="rdDesignWind" type="number" step="0.1" value="8.0" class="mt-0.5 w-full border rounded px-2 py-1" /></label>
-          <label class="block">空气密度<input id="rdProjRho" type="number" step="0.01" value="1.21" class="mt-0.5 w-full border rounded px-2 py-1" /></label>
-          <label class="block">极端风速(m/s)<input id="rdProjVext" type="number" step="0.5" value="48.0" class="mt-0.5 w-full border rounded px-2 py-1" /></label>
-          <label class="block">湍流超限率Rover<input id="rdRover" type="number" step="0.02" value="0.08" class="mt-0.5 w-full border rounded px-2 py-1" /></label>
-          <label class="block">超限幅度aover<input id="rdAover" type="number" step="0.05" value="0.4" class="mt-0.5 w-full border rounded px-2 py-1" /></label>
-          <label class="block">DLC工况数<input id="rdDlcCount" type="number" value="1200" class="mt-0.5 w-full border rounded px-2 py-1" /></label>
-          <label class="block">并行核数<input id="rdCores" type="number" value="64" class="mt-0.5 w-full border rounded px-2 py-1" /></label>
-          <label class="block">强度余量(%)<input id="rdMargin" type="number" step="0.5" value="4.0" class="mt-0.5 w-full border rounded px-2 py-1" /></label>
-          <label class="block">机组台数N<input id="rdTurbineCount" type="number" value="36" class="mt-0.5 w-full border rounded px-2 py-1" /></label>
-          <label class="block">混塔模型到位日<input id="rdTowerModelDay" type="number" value="15" class="mt-0.5 w-full border rounded px-2 py-1" /></label>
-          <label class="block">选配数量<input id="rdOptionCount" type="number" value="3" class="mt-0.5 w-full border rounded px-2 py-1" /></label>
-          <label class="flex items-center gap-1.5 pt-4"><input id="rdThirdParty" type="checkbox" checked />需第三方校核</label>
-          <label class="flex items-center gap-1.5 pt-4"><input id="rdLoadUpdate" type="checkbox" />需更新载荷</label>
-          <label class="flex items-center gap-1.5 pt-4"><input id="rdDesignOpt" type="checkbox" checked />需优化改图</label>
-          <label class="flex items-center gap-1.5 pt-4"><input id="rdOutsourcedBlade" type="checkbox" />外购叶片(+5d)</label>
-          <label class="flex items-center gap-1.5"><input id="rdOverseas" type="checkbox" />海外项目</label>
-          <label class="flex items-center gap-1.5"><input id="rdOverContract" type="checkbox" />超合同需求</label>
-        </div>
-      </div>
 
-      <div id="rdLoadOutput" class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 text-xs"></div>
-      <div id="rdBomOutput" class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 text-xs"></div>
-
-      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <h3 class="font-bold text-sm text-slate-800">BU-7 终版合规四项自检 & 跨专业会签闭环</h3>
-          <div class="flex gap-2">
-            <button id="btnRunCompliance" class="px-3 py-1 rounded border border-slate-300 text-xs hover:bg-slate-50">刷新合规自检</button>
-            <button id="btnSignAllDepts" class="px-3 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold">✓ 一键完成9方联签</button>
+          <div class="lg:col-span-3 panel flex flex-col">
+            <div class="panel-header">
+              <h2 class="panel-title">专业峰值负荷排行</h2>
+            </div>
+            <div id="bottleneckRankBox" class="p-3 space-y-2.5 text-xs flex-1 overflow-y-auto"></div>
           </div>
         </div>
-        <div id="rdComplianceOutput"></div>
-      </div>
-    </section>
-  </main>
+      </section>
 
-  <!-- 右侧根因溯源抽屉 -->
-  <div id="traceDrawer" class="fixed inset-y-0 right-0 w-96 max-w-full bg-white shadow-2xl border-l border-slate-200 z-40 transform translate-x-full transition-transform duration-200 flex flex-col">
-    <div class="px-4 py-3 bg-[#0B1F3A] text-white flex items-center justify-between">
-      <h3 class="font-bold text-sm">上游依赖链与卡点溯源</h3>
-      <button id="btnCloseDrawer" class="text-slate-300 hover:text-white text-lg">✕</button>
+      <!-- ④ 优化决策（三联图 + 对比表 + What-If 情景沙盘） -->
+      <section id="view-optimize" class="view-panel hidden space-y-4">
+        <!-- 情景沙盘控制条 -->
+        <div class="panel px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <label class="inline-flex items-center gap-2 cursor-pointer text-xs font-semibold">
+              <input id="toggleWhatIf" type="checkbox" class="w-4 h-4 accent-[#003990]" />
+              <span>What-If 情景沙盘：插入 DF-2026-004 三峡福建 200MW 海上 10MW 紧急项目</span>
+            </label>
+            <span class="text-xs" style="color: var(--text-muted);">开启后立即重排全院资源并量化对常规项目的顺延冲击</span>
+          </div>
+          <div id="optimizeSummaryMeta" class="num text-xs" style="color: var(--text-secondary);">尚未求解</div>
+        </div>
+
+        <div id="diagnosisBanner" class="hidden panel p-3 text-xs" style="border-color: var(--risk-border); background: var(--risk-bg); color: var(--risk);"></div>
+        <div id="whatIfImpactBox" class="hidden panel p-4"></div>
+
+        <!-- 空状态引导 -->
+        <div id="optimizeEmptyState" class="panel p-12 text-center space-y-3">
+          <div class="text-sm font-semibold">尚未运行多目标 APS 排期优化</div>
+          <div class="text-xs" style="color: var(--text-muted);">点击下方按钮启动 NSGA-II 四目标帕累托寻优与 CP-SAT 齿轮组硬约束修复</div>
+          <button id="btnEmptyOptimize" class="btn btn-primary">运行 APS 优化</button>
+        </div>
+
+        <!-- 三联图表区 -->
+        <div id="optimizeContent" class="hidden space-y-4">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <div class="lg:col-span-5 panel">
+              <div class="panel-header"><h2 class="panel-title">帕累托前沿（F1 延误 vs F2 成本）</h2></div>
+              <div id="paretoContainer" class="w-full h-[340px] p-2"></div>
+            </div>
+            <div class="lg:col-span-4 panel">
+              <div class="panel-header"><h2 class="panel-title">A / B / C 四目标雷达对比</h2></div>
+              <div id="radarContainer" class="w-full h-[340px] p-2"></div>
+            </div>
+            <div class="lg:col-span-3 panel">
+              <div class="panel-header"><h2 class="panel-title">三笔明白账（万元）</h2></div>
+              <div id="costChartContainer" class="w-full h-[340px] p-2"></div>
+            </div>
+          </div>
+
+          <!-- 方案对比表 -->
+          <div class="panel">
+            <div class="panel-header">
+              <h2 class="panel-title">A / B / C 标准锚点方案量化对比表（最优值加粗）</h2>
+              <button id="btnAdoptSelected" class="btn btn-primary">采纳方案 C 进入排程</button>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>决策指标</th>
+                    <th style="color: var(--plan-a);">方案 A · 保交期</th>
+                    <th style="color: var(--plan-c);">方案 C · 折中平衡</th>
+                    <th style="color: var(--plan-b);">方案 B · 保成本</th>
+                  </tr>
+                </thead>
+                <tbody id="planCompareTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ⑤ 排程与发布 (BU-6/7) -->
+      <section id="view-schedule" class="view-panel hidden space-y-4">
+        <div class="panel px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+          <div class="text-xs" style="color: var(--text-secondary);">
+            当前排程方案：<b id="activeSolutionLabel" class="num" style="color: var(--text-primary);">未选择</b>
+            <span class="ml-3" style="color: var(--text-muted);">斜纹区为 D1–D3 冻结区 · 点击 -1天/+1天 实时触发硬约束防呆校验</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="btnExportCsv" class="btn btn-secondary">导出偏差与成本决策表</button>
+            <button id="btnOpenApprove" class="btn btn-primary" disabled title="请先完成 4 项合规自检与 9 方会签">冻结 V1.0 基线</button>
+          </div>
+        </div>
+
+        <div id="ganttContainer"></div>
+
+        <!-- BU-7 合规自检与 9 方会签面板 -->
+        <div class="panel p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="panel-title">BU-7 终版合规四项自检与 9 方跨专业会签</h2>
+            <div class="flex gap-2">
+              <button id="btnRunCompliance" class="btn btn-secondary">刷新合规自检</button>
+              <button id="btnSignAllDepts" class="btn btn-secondary">一键联签（演示用）</button>
+            </div>
+          </div>
+          <div id="rdComplianceOutput"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- 右侧上游依赖溯源抽屉 -->
+  <div id="traceDrawer" class="fixed inset-y-0 right-0 w-96 max-w-full border-l z-40 transform translate-x-full transition-transform duration-200 flex flex-col" style="background: var(--bg-surface); border-color: var(--border-default);">
+    <div class="panel-header">
+      <h3 class="panel-title">上游依赖链与卡点溯源</h3>
+      <button id="btnCloseDrawer" class="btn btn-secondary" style="height:26px; padding:0 8px;">关闭</button>
     </div>
     <div id="traceDrawerBody" class="p-4 overflow-y-auto text-xs space-y-3 flex-1"></div>
   </div>
 
-  <!-- Maker-Checker 基线审批弹窗 -->
-  <div id="approveModal" class="fixed inset-0 bg-slate-900/50 z-50 hidden items-center justify-center p-4">
-    <div class="bg-white rounded-xl shadow-xl max-w-md w-full p-5 space-y-4">
-      <h3 class="font-bold text-base text-slate-900">Maker-Checker 基线审批确认（V1.0）</h3>
-      <p class="text-xs text-slate-600">提交后将冻结当前采纳方案为受控终版基线，并写入审批审计日志。</p>
+  <!-- Maker-Checker 基线冻结弹窗 -->
+  <div id="approveModal" class="fixed inset-0 bg-black/60 z-50 hidden items-center justify-center p-4">
+    <div class="panel max-w-md w-full p-5 space-y-4">
+      <h3 class="panel-title">Maker-Checker V1.0 基线审批冻结</h3>
+      <p class="text-xs" style="color: var(--text-secondary);">冻结后当前方案将成为受控终版基线 V1.0，后续节点变更须走正式变更流程。</p>
       <div class="space-y-2 text-xs">
-        <label class="block font-medium text-slate-700">审批人（Checker）</label>
-        <input id="inputApprover" type="text" value="项目计划员-张工" class="w-full border border-slate-300 rounded px-3 py-2" />
-        <label class="block font-medium text-slate-700 mt-2">审批意见</label>
-        <textarea id="inputComment" rows="3" class="w-full border border-slate-300 rounded px-3 py-2">同意采纳当前方案并冻结发布 V1.0 终版技术准备基线。</textarea>
+        <label class="block">审批人（Checker）<input id="inputApprover" type="text" value="项目计划员-张工" class="ctrl-input mt-1 w-full" /></label>
+        <label class="block">审批意见<textarea id="inputComment" rows="3" class="ctrl-input mt-1 w-full">同意采纳当前方案并冻结发布 V1.0 终版技术准备基线。</textarea></label>
       </div>
       <div class="flex justify-end gap-2">
-        <button id="btnCancelApprove" class="px-3 py-1.5 rounded border border-slate-300 text-xs">取消</button>
-        <button id="btnConfirmApprove" class="px-4 py-1.5 rounded bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold">确认冻结发布</button>
+        <button id="btnCancelApprove" class="btn btn-secondary">取消</button>
+        <button id="btnConfirmApprove" class="btn btn-primary">确认冻结 V1.0</button>
       </div>
     </div>
   </div>
 
   <script type="module">
     import { api } from "./js/api_client.js";
-    import { renderResourceHeatmap, renderParetoChart, resizeCharts } from "./js/charts.js";
+    import { store } from "./js/store.js";
+    import {
+      renderResourceHeatmap,
+      renderParetoChart,
+      renderRadarChart,
+      renderCostStackedChart,
+      resizeCharts,
+    } from "./js/charts.js";
     import { renderGanttChart } from "./js/gantt.js";
     import { initRdWorkflowTab } from "./js/rd_workflow.js";
 
-    const store = {
-      includeWhatIf: false,
-      dataset: null,
-      analysis: null,
-      beforeLoad: null,
-      solutions: [],
-      selectedSolutionId: null,
-      heatmapMode: "before",
-    };
-
     function showToast(msg, type = "info") {
       const box = document.getElementById("toastContainer");
+      while (box.children.length >= 2) box.firstChild.remove();
       const el = document.createElement("div");
-      const cls =
-        type === "error"
-          ? "bg-red-600 text-white"
-          : type === "success"
-          ? "bg-emerald-600 text-white"
-          : "bg-slate-800 text-white";
-      el.className = `${cls} px-4 py-2.5 rounded-lg shadow-lg text-xs leading-relaxed`;
+      const borderCol = type === "error" ? "var(--risk)" : type === "success" ? "var(--ok)" : "var(--brand-accent)";
+      el.className = "panel px-3 py-2 text-xs";
+      el.style.borderLeft = `3px solid ${borderCol}`;
       el.textContent = msg;
       box.appendChild(el);
-      setTimeout(() => el.remove(), 4500);
+      setTimeout(() => el.remove(), 3200);
     }
 
-    function switchTab(tabId) {
-      document.querySelectorAll(".tab-btn").forEach((b) => {
-        b.classList.toggle("active", b.dataset.tab === tabId);
-      });
-      document.querySelectorAll(".tab-panel").forEach((p) => {
-        p.classList.toggle("hidden", p.id !== tabId);
-      });
+    function switchView(view) {
+      store.set({ activeView: view });
+      document.querySelectorAll(".nav-item").forEach((b) => b.classList.toggle("active", b.dataset.view === view));
+      document.querySelectorAll(".view-panel").forEach((p) => p.classList.toggle("hidden", p.id !== `view-${view}`));
       setTimeout(() => {
         resizeCharts();
-        if (tabId === "tab2") refreshHeatmap();
-        if (tabId === "tab3" && store.solutions.length) refreshParetoView();
-        if (tabId === "tab4") refreshGanttView();
+        if (view === "resources") renderResourcesView();
+        if (view === "optimize") renderOptimizeView();
+        if (view === "schedule") renderScheduleView();
       }, 40);
     }
 
-    function updateBaselineBadge(status) {
-      const b = document.getElementById("baselineBadge");
-      b.textContent = status;
-      if (status.includes("冻结")) {
-        b.className = "ml-2 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-400/40";
+    function updateNavDots() {
+      const s = store.get();
+      const setDot = (id, cls) => {
+        const el = document.getElementById(id);
+        if (el) el.className = `status-dot ${cls}`;
+      };
+      if (s.analysis) {
+        setDot("dotOverview", s.analysis.summary.red_count > 0 ? "risk" : "ok");
+        setDot("dotResources", s.analysis.summary.bottleneck_peak_load_pct > 100 ? "risk" : "ok");
+      }
+      setDot("dotOptimize", s.solutions.length ? "ok" : "");
+      setDot("dotSchedule", s.baselineStatus.includes("冻结") ? "ok" : s.solutions.length ? "warn" : "");
+
+      const sol = store.getSelectedSolution();
+      document.getElementById("navActivePlan").textContent = sol ? sol.tag.replace("方案", "") : "未求解";
+    }
+
+    function renderOverview() {
+      const s = store.get();
+      if (!s.dataset || !s.analysis) return;
+      const sum = s.analysis.summary;
+      const sol = store.getSelectedSolution();
+
+      document.getElementById("portfolioSummary").textContent =
+        `在执 ${sum.active_project_count} 个风电项目 · 共 ${s.dataset.tasks.length} 个技术准备 WBS 节点`;
+
+      document.getElementById("kpiProjects").textContent = sum.active_project_count;
+      document.getElementById("kpiRed").textContent = sum.red_count;
+      document.getElementById("kpiYellow").textContent = sum.yellow_count;
+      document.getElementById("kpiBottleneckVal").textContent = sum.bottleneck_peak_load_pct;
+      document.getElementById("kpiBottleneckDept").textContent = sum.bottleneck_department;
+
+      if (sol) {
+        const optPeak = Math.max(...(sol.daily_resource_load[sum.bottleneck_department] || [0]));
+        const optRed = sol.scheduled_tasks.filter((t) => t.is_critical && t.residual_delay > 5).length;
+        const optYel = sol.scheduled_tasks.filter((t) => t.is_critical && t.residual_delay > 0 && t.residual_delay <= 5).length;
+        document.getElementById("kpiProjectsSub").textContent = `当前方案：${sol.tag}`;
+        document.getElementById("kpiRedSub").textContent = `优化后关键路径红灯：${optRed} 项`;
+        document.getElementById("kpiYellowSub").textContent = `优化后关键路径黄灯：${optYel} 项`;
+        document.getElementById("kpiBottleneckSub").textContent = `优化后峰值：${optPeak}%（削峰 ${(sum.bottleneck_peak_load_pct - optPeak).toFixed(1)}%）`;
       } else {
-        b.className = "ml-2 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-500/20 text-amber-300 border border-amber-400/40";
+        ["kpiProjectsSub", "kpiRedSub", "kpiYellowSub", "kpiBottleneckSub"].forEach((id) => {
+          document.getElementById(id).textContent = "尚未运行优化";
+        });
+      }
+
+      // Project Swimlanes (D1..D60)
+      const devByProj = {};
+      for (const d of s.analysis.deviations) {
+        if (!devByProj[d.project_id]) devByProj[d.project_id] = [];
+        devByProj[d.project_id].push(d);
+      }
+      const laneBox = document.getElementById("projectSwimlanes");
+      laneBox.innerHTML = s.dataset.active_projects
+        .map((p) => {
+          const pDevs = devByProj[p.project_id] || [];
+          const reds = pDevs.filter((d) => d.alert_level === "红色");
+          const yels = pDevs.filter((d) => d.alert_level === "黄色");
+          const markers = pDevs
+            .filter((d) => d.alert_level !== "绿色")
+            .map((d) => {
+              const pct = Math.min(96, Math.max(4, (d.planned_end / 60) * 100));
+              const col = d.alert_level === "红色" ? "var(--risk)" : "var(--warn)";
+              return `<span title="${d.task_name} (D${d.planned_end}, ΔT=+${d.delta_t}天)" style="left:${pct}%; background:${col}" class="absolute top-1.5 w-2.5 h-2.5 rounded-full -translate-x-1/2"></span>`;
+            })
+            .join("");
+          return `
+            <div data-goto-proj="${p.project_id}" class="p-2.5 rounded border cursor-pointer hover:opacity-90" style="background: var(--bg-subtle); border-color: var(--border-default);">
+              <div class="flex items-center justify-between text-xs mb-1.5">
+                <div class="truncate">
+                  <span class="num font-semibold" style="color: var(--brand-accent);">${p.project_id}</span>
+                  <span class="ml-1.5 font-medium">${p.project_name}</span>
+                  <span class="ml-1.5 text-[11px]" style="color: var(--text-muted);">${p.turbine_platform} · ${p.tower_type} · ${p.turbine_count}台</span>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0 num text-[11px]">
+                  <span class="badge ${reds.length ? "badge-risk" : "badge-ok"}">红 ${reds.length}</span>
+                  <span class="badge ${yels.length ? "badge-warn" : "badge-neutral"}">黄 ${yels.length}</span>
+                </div>
+              </div>
+              <div class="relative h-5 rounded" style="background: var(--bg-elevated); border: 1px solid var(--border-default);">
+                <div class="frozen-zone absolute inset-y-0 left-0" style="width:5%; border-right:1px dashed var(--border-strong);"></div>
+                ${markers}
+              </div>
+            </div>`;
+        })
+        .join("");
+
+      laneBox.querySelectorAll("[data-goto-proj]").forEach((el) => {
+        el.addEventListener("click", () => switchView("schedule"));
+      });
+
+      // Top 8 Deviations
+      const top8 = [...s.analysis.deviations]
+        .filter((d) => d.alert_level !== "绿色")
+        .sort((a, b) => b.delta_t - a.delta_t)
+        .slice(0, 8);
+      const tbody = document.getElementById("topDeviationBody");
+      tbody.innerHTML = top8
+        .map(
+          (d) => `
+        <tr class="cursor-pointer" data-tid="${d.task_id}">
+          <td class="num">${d.project_id}</td>
+          <td class="font-medium">${d.task_name}</td>
+          <td>${d.department}</td>
+          <td class="num font-semibold" style="color:${d.alert_level === "红色" ? "var(--risk)" : "var(--warn)"};">+${d.delta_t}天</td>
+          <td><span class="badge ${d.alert_level === "红色" ? "badge-risk" : "badge-warn"}">${d.root_cause_type || "-"}</span></td>
+        </tr>`
+        )
+        .join("");
+      tbody.querySelectorAll("tr[data-tid]").forEach((tr) => {
+        tr.addEventListener("click", () => {
+          const dev = s.analysis.deviations.find((x) => x.task_id === tr.dataset.tid);
+          if (dev) openTraceDrawer(dev);
+        });
+      });
+
+      // Expedite table
+      const expBox = document.getElementById("expediteTableBox");
+      if (!s.analysis.expedite_list.length) {
+        expBox.innerHTML = `<div class="p-4 text-xs" style="color: var(--ok);">当前无外部提资或供应链卡点催办项。</div>`;
+      } else {
+        expBox.innerHTML = `
+          <table class="data-table">
+            <thead><tr><th>工程号</th><th>责任专业</th><th>卡点类型</th><th>催办文件/事项</th><th>预计到位日</th><th>建议最晚催办日</th></tr></thead>
+            <tbody>
+              ${s.analysis.expedite_list
+                .map(
+                  (e) => `
+                <tr>
+                  <td class="num">${e.project_id}</td>
+                  <td>${e.department}</td>
+                  <td><span class="badge badge-warn">${e.root_cause_type}</span></td>
+                  <td class="font-medium">${e.item_name}</td>
+                  <td class="num">D${e.estimated_arrival_day}</td>
+                  <td class="num font-bold" style="color: var(--risk);">D${e.recommended_latest_day}</td>
+                </tr>`
+                )
+                .join("")}
+            </tbody>
+          </table>`;
       }
     }
 
-    function renderDeviationTable() {
-      const tbody = document.getElementById("deviationTableBody");
-      if (!store.analysis) return;
-      const pFilter = document.getElementById("filterProject").value;
-      const aFilter = document.getElementById("filterAlert").value;
-      const rows = store.analysis.deviations.filter(
-        (d) => (!pFilter || d.project_id === pFilter) && (!aFilter || d.alert_level === aFilter)
-      );
-
-      tbody.innerHTML = rows
-        .map((d) => {
-          const badge =
-            d.alert_level === "红色"
-              ? "bg-red-100 text-red-700 border-red-300"
-              : d.alert_level === "黄色"
-              ? "bg-amber-100 text-amber-700 border-amber-300"
-              : "bg-emerald-100 text-emerald-700 border-emerald-300";
-          const clickable = d.alert_level !== "绿色" ? "cursor-pointer hover:bg-red-50/50" : "";
-          return `
-            <tr class="${clickable}" data-tid="${d.task_id}">
-              <td class="py-2 px-3 font-mono">${d.project_id}</td>
-              <td class="py-2 px-3 font-medium text-slate-800">${d.task_name}</td>
-              <td class="py-2 px-3">${d.department}</td>
-              <td class="py-2 px-3">D${d.planned_end}</td>
-              <td class="py-2 px-3">D${d.baseline_due_day}</td>
-              <td class="py-2 px-3 font-semibold ${d.delta_t > 0 ? "text-red-600" : "text-emerald-600"}">${d.delta_t > 0 ? "+" : ""}${d.delta_t}天</td>
-              <td class="py-2 px-3">${d.delta_l > 0 ? `+${d.delta_l}天` : "0"}</td>
-              <td class="py-2 px-3"><span class="px-2 py-0.5 rounded-full border text-[11px] font-semibold ${badge}">${d.alert_level}</span></td>
-              <td class="py-2 px-3 text-slate-600">${d.root_cause_type || "无"}</td>
-            </tr>
-          `;
-        })
-        .join("");
-
-      tbody.querySelectorAll("tr[data-tid]").forEach((tr) => {
-        tr.addEventListener("click", () => {
-          const dev = store.analysis.deviations.find((x) => x.task_id === tr.dataset.tid);
-          if (dev && dev.alert_level !== "绿色") openTraceDrawer(dev);
-        });
-      });
-    }
-
     function openTraceDrawer(dev) {
-      const chain = (store.analysis.dependency_chains || {})[dev.task_id] || [];
+      const s = store.get();
+      const chain = (s.analysis.dependency_chains || {})[dev.task_id] || [];
       const body = document.getElementById("traceDrawerBody");
       body.innerHTML = `
-        <div class="p-3 rounded-lg bg-slate-50 border border-slate-200">
-          <div class="font-bold text-slate-800">${dev.project_id} · ${dev.task_name}</div>
-          <div class="mt-1 text-slate-600">预警等级：<b>${dev.alert_level}</b> | ΔT=${dev.delta_t}天 | ΔL=${dev.delta_l}天</div>
-          <div class="mt-2 text-red-700 font-medium">${dev.root_cause_type || ""}：${dev.root_cause_detail}</div>
+        <div class="p-3 rounded border" style="background: var(--bg-subtle); border-color: var(--border-default);">
+          <div class="font-semibold">${dev.project_id} · ${dev.task_name}</div>
+          <div class="num mt-1" style="color: var(--text-secondary);">预警：${dev.alert_level} · ΔT=+${dev.delta_t}天 · ΔL=${dev.delta_l}天</div>
+          <div class="mt-2 font-medium" style="color: var(--risk);">${dev.root_cause_type || ""}：${dev.root_cause_detail}</div>
         </div>
-        <div class="font-bold text-slate-700">前置依赖溯源链（上游 → 当前节点）：</div>
-        <div class="space-y-2">
+        <div class="font-semibold" style="color: var(--text-secondary);">上游依赖节点链</div>
+        <div class="relative pl-4 space-y-2.5" style="border-left: 1px solid var(--border-strong);">
           ${chain
-            .map(
-              (n) => `
-            <div class="p-2.5 rounded border ${
-              n.task_id === dev.upstream_blocker_id ? "border-red-400 bg-red-50" : "border-slate-200 bg-white"
-            }">
-              <div class="font-semibold text-slate-800">${n.wbs_code} · ${n.task_name}</div>
-              <div class="text-slate-500 mt-0.5">专业：${n.department} | 排期：D${n.planned_start} ~ D${n.planned_end}</div>
-              ${
-                n.external_input_day != null
-                  ? `<div class="text-orange-700 mt-0.5">📌 外部提资「${n.external_input_name}」预计 D${n.external_input_day} 到位</div>`
-                  : ""
-              }
-            </div>`
-            )
+            .map((n) => {
+              const isBlocker = n.task_id === dev.upstream_blocker_id;
+              return `
+                <div class="relative p-2.5 rounded border" style="background: var(--bg-elevated); border-color: ${isBlocker ? "var(--risk)" : "var(--border-default)"};">
+                  <span class="absolute -left-[21px] top-3 w-2.5 h-2.5 rounded-full" style="background: ${isBlocker ? "var(--risk)" : "var(--brand-accent)"};"></span>
+                  <div class="font-semibold">${n.wbs_code} · ${n.task_name}</div>
+                  <div class="num mt-0.5" style="color: var(--text-muted);">${n.department} · D${n.planned_start} – D${n.planned_end}</div>
+                  ${n.external_input_day != null ? `<div class="mt-1" style="color: var(--warn);">外部提资「${n.external_input_name}」预计 D${n.external_input_day} 到位</div>` : ""}
+                </div>`;
+            })
             .join("")}
-        </div>
-      `;
+        </div>`;
       document.getElementById("traceDrawer").classList.remove("translate-x-full");
     }
 
-    function refreshHeatmap() {
-      const sol = store.solutions.find((s) => s.solution_id === store.selectedSolutionId);
-      const useAfter = store.heatmapMode === "after" && sol;
-      const loadMap = useAfter ? sol.daily_resource_load : store.beforeLoad;
-      const suffix = useAfter ? `（优化后：${sol.tag}）` : "（优化前：初始排期）";
-      document.getElementById("btnHeatBefore").className = !useAfter
-        ? "px-4 py-1.5 bg-blue-600 text-white"
-        : "px-4 py-1.5 bg-white text-slate-700 hover:bg-slate-50";
-      document.getElementById("btnHeatAfter").className = useAfter
-        ? "px-4 py-1.5 bg-blue-600 text-white"
-        : "px-4 py-1.5 bg-white text-slate-700 hover:bg-slate-50";
-      renderResourceHeatmap("heatmapContainer", loadMap, suffix);
-    }
+    function renderResourcesView() {
+      const s = store.get();
+      const sol = store.getSelectedSolution();
+      const mode = sol ? s.heatmapMode : "before";
 
-    function refreshParetoView() {
-      renderParetoChart("paretoContainer", store.solutions, store.selectedSolutionId, (solId) => {
-        store.selectedSolutionId = solId;
-        refreshParetoView();
-        refreshHeatmap();
-        refreshGanttView();
+      document.querySelectorAll(".hmode-btn").forEach((b) => {
+        const active = b.dataset.hmode === mode;
+        b.style.background = active ? "var(--brand)" : "var(--bg-elevated)";
+        b.style.color = active ? "#fff" : "var(--text-secondary)";
       });
 
-      const anchors = store.solutions.filter((s) => ["sol_A", "sol_B", "sol_C"].includes(s.solution_id));
-      const box = document.getElementById("anchorCardsBox");
-      box.innerHTML = anchors
-        .map((s) => {
-          const isSel = s.solution_id === store.selectedSolutionId;
-          const totalDelayDays = s.scheduled_tasks.reduce((acc, t) => acc + (t.is_critical ? t.residual_delay : 0), 0);
+      renderResourceHeatmap("heatmapContainer", s.beforeLoad, sol?.daily_resource_load || null, mode, sol?.tag || "");
+
+      // Peak ranking sidebar
+      const box = document.getElementById("bottleneckRankBox");
+      if (!s.beforeLoad) return;
+      const rows = Object.keys(s.beforeLoad)
+        .map((dept) => ({
+          dept,
+          before: Math.max(...(s.beforeLoad[dept] || [0])),
+          after: sol ? Math.max(...(sol.daily_resource_load[dept] || [0])) : null,
+        }))
+        .sort((a, b) => b.before - a.before);
+
+      box.innerHTML = rows
+        .map((r) => {
+          const bW = Math.min(100, (r.before / 180) * 100);
+          const aW = r.after != null ? Math.min(100, (r.after / 180) * 100) : 0;
           return `
-            <div class="bg-white rounded-xl p-4 shadow-sm border-2 ${isSel ? "border-blue-600" : "border-slate-200"}">
-              <div class="flex items-center justify-between">
-                <span class="font-bold text-sm text-slate-900">${s.tag}</span>
-                <span class="text-xs px-2 py-0.5 rounded bg-slate-100 text-slate-600">F1=${s.f1_weighted_delay}</span>
+            <div class="space-y-1">
+              <div class="flex justify-between">
+                <span class="font-medium">${r.dept}</span>
+                <span class="num">${r.before}%${r.after != null ? ` → <b style="color:${r.after > 100 ? "var(--risk)" : "var(--ok)"}">${r.after}%</b>` : ""}</span>
               </div>
-              <div class="grid grid-cols-3 gap-2 my-3 text-center">
-                <div class="bg-blue-50 rounded p-2">
-                  <div class="text-[10px] text-slate-500">C赶工(万)</div>
-                  <div class="font-bold text-blue-700">${s.c_expedite_wan}</div>
-                </div>
-                <div class="bg-amber-50 rounded p-2">
-                  <div class="text-[10px] text-slate-500">C变更(万)</div>
-                  <div class="font-bold text-amber-700">${s.c_change_wan}</div>
-                </div>
-                <div class="bg-red-50 rounded p-2">
-                  <div class="text-[10px] text-slate-500">C违约(万)</div>
-                  <div class="font-bold text-red-700">${s.c_penalty_wan}</div>
-                </div>
+              <div class="relative h-2 rounded overflow-hidden" style="background: var(--bg-subtle);">
+                <div style="width:${bW}%; background:${r.before > 100 ? "var(--risk)" : "var(--warn)"}; opacity:0.45;" class="h-full"></div>
+                ${r.after != null ? `<div style="width:${aW}%; background:var(--brand-accent);" class="h-full absolute top-0 left-0"></div>` : ""}
               </div>
-              <div class="flex items-center justify-between text-xs text-slate-600">
-                <span>关键路径残余延误合计：<b>${totalDelayDays} 天</b></span>
-                <button data-adopt="${s.solution_id}" class="btn-adopt px-3 py-1 rounded bg-blue-600 hover:bg-blue-500 text-white font-semibold">
-                  采纳该方案进入甘特图
-                </button>
-              </div>
-            </div>
-          `;
+            </div>`;
+        })
+        .join("");
+    }
+
+    function renderOptimizeView() {
+      const s = store.get();
+      document.getElementById("toggleWhatIf").checked = s.includeWhatIf;
+
+      const diag = document.getElementById("diagnosisBanner");
+      if (s.diagnosis) {
+        diag.textContent = s.diagnosis;
+        diag.classList.remove("hidden");
+      } else {
+        diag.classList.add("hidden");
+      }
+
+      const wiBox = document.getElementById("whatIfImpactBox");
+      if (s.whatIfImpact) {
+        const aff = s.whatIfImpact.affected_projects || [];
+        wiBox.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-2">
+            <div class="font-semibold text-xs">What-If 紧急插单冲击传导：${s.whatIfImpact.inserted_project}</div>
+            <div class="num text-xs">新增赶工/变更成本：<b style="color: var(--warn);">+${s.whatIfImpact.added_extra_cost_wan} 万元</b>（总额外投入 ${s.whatIfImpact.new_total_extra_cost_wan} 万元）</div>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-2 text-xs">
+            ${
+              aff.length
+                ? aff
+                    .map(
+                      (a) => `
+                  <div class="p-2 rounded border flex justify-between" style="background: var(--bg-subtle); border-color: var(--border-default);">
+                    <span class="truncate">${a.project_id} ${a.project_name}</span>
+                    <span class="num font-semibold shrink-0 ml-2" style="color: var(--warn);">顺延 +${a.shifted_days}天</span>
+                  </div>`
+                    )
+                    .join("")
+                : `<div style="color: var(--ok);">各常规项目均在现有缓冲内吸收，未发生交期顺延。</div>`
+            }
+          </div>`;
+        wiBox.classList.remove("hidden");
+      } else {
+        wiBox.classList.add("hidden");
+      }
+
+      if (!s.solutions.length) {
+        document.getElementById("optimizeEmptyState").classList.remove("hidden");
+        document.getElementById("optimizeContent").classList.add("hidden");
+        return;
+      }
+
+      document.getElementById("optimizeEmptyState").classList.add("hidden");
+      document.getElementById("optimizeContent").classList.remove("hidden");
+      document.getElementById("optimizeSummaryMeta").textContent =
+        `获得 ${s.solutions.length} 个可行解 · 0 条硬约束违规${s.lastOptimizeSec ? ` · 耗时 ${s.lastOptimizeSec}s` : ""}`;
+
+      renderParetoChart("paretoContainer", s.solutions, s.selectedSolutionId, (solId) => {
+        store.set({ selectedSolutionId: solId, heatmapMode: "after" });
+        updateNavDots();
+        renderOptimizeView();
+        renderOverview();
+      });
+      renderRadarChart("radarContainer", s.solutions);
+      renderCostStackedChart("costChartContainer", s.solutions);
+
+      const solA = s.solutions.find((x) => x.solution_id === "sol_A");
+      const solC = s.solutions.find((x) => x.solution_id === "sol_C");
+      const solB = s.solutions.find((x) => x.solution_id === "sol_B");
+      const cols = [solA, solC, solB];
+
+      const metrics = [
+        { label: "F1 加权总延误天数", fn: (x) => x.f1_weighted_delay },
+        { label: "F2 额外投入总成本（万元）", fn: (x) => x.f2_total_extra_cost_wan },
+        { label: "F3 全院专业负荷方差", fn: (x) => x.f3_load_variance },
+        { label: "F4 稳定性与跨平台切换惩罚", fn: (x) => x.f4_stability_penalty },
+        { label: "C赶工 加急与外协成本（万元）", fn: (x) => x.c_expedite_wan },
+        { label: "C变更 并行与抢工溢价（万元）", fn: (x) => x.c_change_wan },
+        { label: "C违约 顺延交期风险敞口（万元）", fn: (x) => x.c_penalty_wan },
+        {
+          label: "关键路径残余延误合计（天）",
+          fn: (x) => x.scheduled_tasks.reduce((acc, t) => acc + (t.is_critical ? t.residual_delay : 0), 0),
+        },
+      ];
+
+      document.getElementById("planCompareTableBody").innerHTML = metrics
+        .map((m) => {
+          const vals = cols.map((c) => (c ? m.fn(c) : Infinity));
+          const best = Math.min(...vals);
+          return `<tr>
+            <td style="color: var(--text-secondary);">${m.label}</td>
+            ${cols
+              .map((c, i) => {
+                if (!c) return `<td class="num">-</td>`;
+                const v = vals[i];
+                const isBest = v === best;
+                return `<td class="num ${isBest ? "font-bold" : ""}" style="${isBest ? "color: var(--ok);" : ""}">${v}</td>`;
+              })
+              .join("")}
+          </tr>`;
         })
         .join("");
 
-      box.querySelectorAll(".btn-adopt").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          store.selectedSolutionId = btn.dataset.adopt;
-          store.heatmapMode = "after";
-          showToast(`已采纳方案 ${store.selectedSolutionId}，甘特图与优化后热力图已同步刷新`, "success");
-          switchTab("tab4");
-        });
-      });
+      const cur = store.getSelectedSolution();
+      document.getElementById("btnAdoptSelected").textContent = cur ? `采纳 ${cur.tag} 进入排程` : "采纳当前方案";
     }
 
-    function refreshGanttView() {
-      const sol = store.solutions.find((s) => s.solution_id === store.selectedSolutionId);
+    function renderScheduleView() {
+      const s = store.get();
+      const sol = store.getSelectedSolution();
       document.getElementById("activeSolutionLabel").textContent = sol ? `${sol.tag} (${sol.solution_id})` : "尚未选择";
-      renderGanttChart("ganttContainer", sol, store.dataset?.active_projects || [], async (taskId, newStart) => {
+
+      renderGanttChart("ganttContainer", sol, s.dataset?.active_projects || [], async (taskId, newStart) => {
         try {
           const res = await api.validateDrag(sol.solution_id, taskId, newStart);
           if (!res.valid) {
@@ -472,149 +756,158 @@
               target.start = res.new_start;
               target.end = res.new_end;
             }
-            if (res.daily_resource_load) {
-              sol.daily_resource_load = res.daily_resource_load;
-            }
-            showToast(`微调通过：${taskId} 已调整至 D${res.new_start}~D${res.new_end}`, "success");
-            refreshGanttView();
+            if (res.daily_resource_load) sol.daily_resource_load = res.daily_resource_load;
+            showToast(`微调通过：${taskId} 已移至 D${res.new_start}–D${res.new_end}`, "success");
+            renderScheduleView();
           }
         } catch (err) {
           showToast(err.message, "error");
         }
       });
+
+      refreshComplianceGate();
+    }
+
+    async function refreshComplianceGate() {
+      const s = store.get();
+      const solId = s.selectedSolutionId || "sol_C";
+      try {
+        const res = await api.finalComplianceCheck(solId);
+        store.set({ compliance: res });
+        const approveBtn = document.getElementById("btnOpenApprove");
+        approveBtn.disabled = !res.all_passed;
+        approveBtn.title = res.all_passed
+          ? "4 项合规自检与 9 方会签已全部通过，可冻结 V1.0 基线"
+          : "存在未通过的合规自检项或未完成会签专业";
+      } catch {}
     }
 
     async function loadInitialData() {
-      const [ds, ana] = await Promise.all([
-        api.getDataset(store.includeWhatIf),
-        api.analyzeDeviations(store.includeWhatIf),
-      ]);
-      store.dataset = ds;
-      store.analysis = ana;
-      store.beforeLoad = ds.before_load;
-      updateBaselineBadge(ds.baseline_status);
-
-      document.getElementById("kpiProjects").textContent = ana.summary.active_project_count;
-      document.getElementById("kpiRed").textContent = ana.summary.red_count;
-      document.getElementById("kpiYellow").textContent = ana.summary.yellow_count;
-      document.getElementById("kpiBottleneck").textContent = `${ana.summary.bottleneck_department} - 峰值 ${ana.summary.bottleneck_peak_load_pct}%`;
-
-      const sel = document.getElementById("filterProject");
-      sel.innerHTML =
-        `<option value="">全部工程号</option>` +
-        ds.active_projects.map((p) => `<option value="${p.project_id}">${p.project_id} ${p.project_name}</option>`).join("");
-
-      renderDeviationTable();
-
-      const expBox = document.getElementById("expediteListBox");
-      if (!ana.expedite_list.length) {
-        expBox.innerHTML = `<div class="text-emerald-600">当前无外部提资或供应链卡点。</div>`;
-      } else {
-        expBox.innerHTML = ana.expedite_list
-          .map(
-            (e) => `
-          <div class="p-2.5 rounded bg-orange-50 border border-orange-200 mb-2 flex flex-wrap justify-between gap-2">
-            <span><b>[${e.project_id}]</b> ${e.item_name}（责任专业：${e.department} / ${e.root_cause_type}）</span>
-            <span class="text-orange-800">预计到位：<b>D${e.estimated_arrival_day}</b> → 建议最晚催办至：<b>D${e.recommended_latest_day}</b></span>
-          </div>`
-          )
-          .join("");
-      }
+      const s = store.get();
+      const [ds, ana] = await Promise.all([api.getDataset(s.includeWhatIf), api.analyzeDeviations(s.includeWhatIf)]);
+      store.set({
+        dataset: ds,
+        analysis: ana,
+        beforeLoad: ds.before_load,
+        baselineStatus: ds.baseline_status,
+        baselineRecord: ds.baseline_record,
+      });
+      const badge = document.getElementById("baselineBadge");
+      badge.textContent = ds.baseline_status;
+      badge.className = ds.baseline_status.includes("冻结") ? "badge badge-ok" : "badge badge-warn";
+      updateNavDots();
+      renderOverview();
     }
 
-    async function triggerOptimization() {
+    async function runOptimization() {
+      const bar = document.getElementById("solveStageBar");
       const btn = document.getElementById("btnOptimize");
+      bar.classList.remove("hidden");
       btn.disabled = true;
-      btn.textContent = "⏳ APS 引擎求解中...";
+      const t0 = performance.now();
       try {
         await loadInitialData();
-        const res = await api.runOptimize(store.includeWhatIf, []);
-        const diagBox = document.getElementById("diagnosisBanner");
+        const res = await api.runOptimize(store.get().includeWhatIf, []);
+        const sec = ((performance.now() - t0) / 1000).toFixed(2);
         if (!res.feasible) {
-          diagBox.textContent = res.diagnosis;
-          diagBox.classList.remove("hidden");
+          store.set({ diagnosis: res.diagnosis, solutions: [], selectedSolutionId: null, lastOptimizeSec: sec });
           showToast(res.diagnosis, "error");
+          switchView("optimize");
           return;
         }
-        diagBox.classList.add("hidden");
-        store.solutions = res.solutions;
-        store.beforeLoad = res.before_load;
-        store.selectedSolutionId = (res.solutions.find((s) => s.solution_id === "sol_C") || res.solutions[0]).solution_id;
-        store.heatmapMode = "after";
-
-        const wiBox = document.getElementById("whatIfBanner");
-        if (res.what_if_impact) {
-          const aff = res.what_if_impact.affected_projects.length
-            ? res.what_if_impact.affected_projects.map((a) => `${a.project_id}(顺延${a.shifted_days}天)`).join("、")
-            : "各常规项目均在缓冲内消化";
-          wiBox.innerHTML = `⚡ <b>What-If 紧急插单冲击对比</b>：已插入 <b>${res.what_if_impact.inserted_project}</b>｜新增额外赶工/变更成本约 <b>+${res.what_if_impact.added_extra_cost_wan} 万元</b>（总投入 ${res.what_if_impact.new_total_extra_cost_wan} 万元）｜受影响常规项目：${aff}`;
-          wiBox.classList.remove("hidden");
-        } else {
-          wiBox.classList.add("hidden");
-        }
-
-        showToast(`优化完成！生成 ${res.solutions.length} 个帕累托前沿解，默认选中方案C-折中平衡`, "success");
-        switchTab("tab3");
+        const defaultSol = res.solutions.find((x) => x.solution_id === "sol_C") || res.solutions[0];
+        store.set({
+          diagnosis: null,
+          solutions: res.solutions,
+          beforeLoad: res.before_load,
+          whatIfImpact: res.what_if_impact,
+          selectedSolutionId: defaultSol.solution_id,
+          heatmapMode: "after",
+          lastOptimizeSec: sec,
+        });
+        updateNavDots();
+        renderOverview();
+        showToast(`求解完成：${res.solutions.length} 个帕累托解，0 条硬约束违规（${sec}s）`, "success");
+        switchView("optimize");
       } catch (err) {
         showToast(err.message, "error");
       } finally {
         btn.disabled = false;
-        btn.textContent = "▶ 运行多目标 APS 优化";
+        bar.classList.add("hidden");
       }
     }
 
-    // Bind events
-    document.querySelectorAll(".tab-btn").forEach((b) => b.addEventListener("click", () => switchTab(b.dataset.tab)));
-    document.getElementById("filterProject").addEventListener("change", renderDeviationTable);
-    document.getElementById("filterAlert").addEventListener("change", renderDeviationTable);
+    // Event bindings
+    document.querySelectorAll(".nav-item").forEach((b) => b.addEventListener("click", () => switchView(b.dataset.view)));
+    document.getElementById("btnOptimize").addEventListener("click", runOptimization);
+    document.getElementById("btnEmptyOptimize").addEventListener("click", runOptimization);
+
+    document.getElementById("btnThemeToggle").addEventListener("click", () => {
+      const next = store.get().theme === "dark" ? "light" : "dark";
+      store.set({ theme: next });
+      document.getElementById("themeLabel").textContent = next === "dark" ? "作业浅色" : "调度暗色";
+      setTimeout(() => {
+        if (store.get().activeView === "resources") renderResourcesView();
+        if (store.get().activeView === "optimize") renderOptimizeView();
+      }, 30);
+    });
+    document.getElementById("themeLabel").textContent = store.get().theme === "dark" ? "作业浅色" : "调度暗色";
+
+    document.getElementById("btnMoreMenu").addEventListener("click", () => {
+      document.getElementById("moreDropdown").classList.toggle("hidden");
+    });
+    document.getElementById("btnReset").addEventListener("click", async () => {
+      document.getElementById("moreDropdown").classList.add("hidden");
+      if (!confirm("确认重置所有演示数据、清空优化结果与 V1.0 基线锁定状态？")) return;
+      await api.resetDataset();
+      store.set({
+        includeWhatIf: false,
+        solutions: [],
+        selectedSolutionId: null,
+        whatIfImpact: null,
+        diagnosis: null,
+        heatmapMode: "before",
+      });
+      await loadInitialData();
+      switchView("overview");
+      showToast("演示数据已重置为初始草稿态", "success");
+    });
+
+    document.getElementById("toggleWhatIf").addEventListener("change", async (e) => {
+      store.set({ includeWhatIf: e.target.checked });
+      await runOptimization();
+    });
+
+    document.querySelectorAll(".hmode-btn").forEach((b) => {
+      b.addEventListener("click", () => {
+        if (b.dataset.hmode !== "before" && !store.get().solutions.length) {
+          showToast("请先点击「运行 APS 优化」后再查看优化后或差值视图", "info");
+          return;
+        }
+        store.set({ heatmapMode: b.dataset.hmode });
+        renderResourcesView();
+      });
+    });
+
+    document.getElementById("btnAdoptSelected").addEventListener("click", () => {
+      showToast(`已采纳 ${store.getSelectedSolution()?.tag || ""}，进入排程与发布视图`, "success");
+      switchView("schedule");
+    });
+
     document.getElementById("btnCloseDrawer").addEventListener("click", () => {
       document.getElementById("traceDrawer").classList.add("translate-x-full");
     });
-    document.getElementById("btnHeatBefore").addEventListener("click", () => {
-      store.heatmapMode = "before";
-      refreshHeatmap();
-    });
-    document.getElementById("btnHeatAfter").addEventListener("click", () => {
-      if (!store.solutions.length) {
-        showToast("请先运行多目标 APS 优化再查看优化后热力图", "info");
-        return;
-      }
-      store.heatmapMode = "after";
-      refreshHeatmap();
-    });
-    document.getElementById("btnOptimize").addEventListener("click", triggerOptimization);
-    document.getElementById("btnWhatIf").addEventListener("click", async () => {
-      store.includeWhatIf = !store.includeWhatIf;
-      const btn = document.getElementById("btnWhatIf");
-      btn.textContent = store.includeWhatIf
-        ? "✅ 已插入：三峡福建 200MW 海上 10MW（点击取消）"
-        : "⚡ 一键模拟：插入“三峡福建 200MW 海上 10MW”紧急订单";
-      await triggerOptimization();
-    });
-    document.getElementById("btnReset").addEventListener("click", async () => {
-      await api.resetDataset();
-      store.includeWhatIf = false;
-      store.solutions = [];
-      store.selectedSolutionId = null;
-      store.heatmapMode = "before";
-      document.getElementById("btnWhatIf").textContent = "⚡ 一键模拟：插入“三峡福建 200MW 海上 10MW”紧急订单";
-      document.getElementById("whatIfBanner").classList.add("hidden");
-      await loadInitialData();
-      switchTab("tab1");
-      showToast("演示数据已重置为初始草稿态", "success");
-    });
+
     document.getElementById("btnExportCsv").addEventListener("click", () => {
-      if (!store.selectedSolutionId) {
-        showToast("请先运行优化并选择方案后再导出 CSV", "error");
+      const id = store.get().selectedSolutionId;
+      if (!id) {
+        showToast("请先运行 APS 优化后再导出决策表", "error");
         return;
       }
-      window.location.href = api.getExportUrl(store.selectedSolutionId);
+      window.location.href = api.getExportUrl(id);
     });
+
     document.getElementById("btnOpenApprove").addEventListener("click", () => {
-      if (!store.selectedSolutionId) {
-        showToast("请先运行优化并选择方案后再审批冻结", "error");
-        return;
-      }
       document.getElementById("approveModal").classList.remove("hidden");
       document.getElementById("approveModal").classList.add("flex");
     });
@@ -626,18 +919,24 @@
       try {
         const approver = document.getElementById("inputApprover").value.trim() || "项目计划员-张工";
         const comment = document.getElementById("inputComment").value.trim();
-        const res = await api.approveBaseline(store.selectedSolutionId, approver, comment);
-        updateBaselineBadge(res.baseline_status);
+        const res = await api.approveBaseline(store.get().selectedSolutionId, approver, comment);
+        store.set({ baselineStatus: res.baseline_status, baselineRecord: res.record });
+        const badge = document.getElementById("baselineBadge");
+        badge.textContent = res.baseline_status;
+        badge.className = "badge badge-ok";
+        updateNavDots();
         document.getElementById("approveModal").classList.add("hidden");
         document.getElementById("approveModal").classList.remove("flex");
-        showToast(`基线冻结成功！审批人：${approver}（${res.baseline_status}）`, "success");
+        showToast(`基线冻结成功：${res.baseline_status}（审批人：${approver}）`, "success");
       } catch (err) {
         showToast(err.message, "error");
       }
     });
 
+    window.addEventListener("resize", () => resizeCharts());
+
     loadInitialData().catch((e) => showToast(e.message, "error"));
-    initRdWorkflowTab(() => store.selectedSolutionId, showToast);
+    initRdWorkflowTab(() => store.get().selectedSolutionId, showToast);
   </script>
 </body>
 </html>
