@@ -7,6 +7,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
   <link rel="stylesheet" href="./css/tokens.css" />
@@ -41,6 +43,11 @@
         <button id="btnOptimize" class="btn btn-primary">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>
           <span>运行 APS 优化</span>
+        </button>
+
+        <button id="btnBriefing" class="btn btn-secondary" title="进入 5 步总师汇报模式">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="3" width="20" height="14" rx="2"></rect><path d="M8 21h8M12 17v4"></path></svg>
+          <span>汇报模式</span>
         </button>
 
         <button id="btnThemeToggle" class="btn btn-secondary" title="切换调度暗色 / 作业浅色模式">
@@ -119,6 +126,16 @@
           </span>
           <span id="dotSchedule" class="status-dot"></span>
         </button>
+
+        <div class="pt-3 mt-3 border-t" style="border-color: var(--border-default);">
+          <button class="nav-item" data-view="explainer">
+            <span class="flex items-center gap-2">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+              <span>6. 模型原理</span>
+            </span>
+            <span class="text-[10px] num" style="color: var(--text-muted);">Math</span>
+          </button>
+        </div>
       </nav>
 
       <div class="pt-3 border-t text-[11px] space-y-1" style="border-color: var(--border-default); color: var(--text-muted);">
@@ -170,6 +187,9 @@
           </div>
         </div>
 
+        <!-- 优化价值摘要条（运行优化后出现） -->
+        <div id="valueSummaryBar" class="hidden panel px-4 py-2.5 text-xs flex flex-wrap items-center justify-between gap-2" style="border-left: 3px solid var(--ok);"></div>
+
         <!-- 中部：左项目泳道概览 + 右偏差 Top 8 -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
           <div class="lg:col-span-7 panel">
@@ -213,6 +233,13 @@
 
       <!-- ② 研发流程 (BU-1 ~ BU-5) -->
       <section id="view-rd_flow" class="view-panel hidden space-y-4">
+        <div class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title">东方风电技术准备端到端流程图谱（BU-1 → 里程碑 A → BU-5 → V1.0）</h2>
+            <button data-jump-exp="exp-rd" class="btn-jump-exp text-xs underline" style="color: var(--brand-accent);">原理与 16 档矩阵</button>
+          </div>
+          <div id="rdFlowTopology" class="p-3 overflow-x-auto"></div>
+        </div>
         <div class="panel p-4 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <h2 class="panel-title">BU-1～BU-5 研发全流程参数推演工作台</h2>
@@ -247,6 +274,23 @@
 
       <!-- ③ 资源与瓶颈 -->
       <section id="view-resources" class="view-panel hidden space-y-4">
+        <div class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title">单专业容量包络图（优化前 vs 优化后 vs H常 / H常+H扩）</h2>
+            <div class="flex items-center gap-2">
+              <select id="resEnvDept" class="ctrl-input">
+                <option value="风能" selected>风能（核心瓶颈）</option>
+                <option value="塔架">塔架（次瓶颈）</option>
+                <option value="机械">机械</option>
+                <option value="叶片">叶片</option>
+                <option value="控制">控制</option>
+                <option value="电气">电气</option>
+              </select>
+              <button data-jump-exp="exp-gearbox" class="btn-jump-exp text-xs underline" style="color: var(--brand-accent);">齿轮组原理</button>
+            </div>
+          </div>
+          <div id="resEnvelopeChart" class="w-full h-[220px] p-2"></div>
+        </div>
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
           <div class="lg:col-span-9 panel">
             <div class="panel-header">
@@ -297,8 +341,12 @@
         <div id="optimizeContent" class="hidden space-y-4">
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
             <div class="lg:col-span-5 panel">
-              <div class="panel-header"><h2 class="panel-title">帕累托前沿（F1 延误 vs F2 成本）</h2></div>
+              <div class="panel-header">
+                <h2 class="panel-title">帕累托前沿（F1 延误 vs F2 成本）</h2>
+                <button data-jump-exp="exp-objectives" class="btn-jump-exp text-xs underline" style="color: var(--brand-accent);">目标公式</button>
+              </div>
               <div id="paretoContainer" class="w-full h-[340px] p-2"></div>
+              <div id="autoPlanInsight" class="px-4 py-2 border-t text-xs" style="border-color: var(--border-default); color: var(--text-secondary);"></div>
             </div>
             <div class="lg:col-span-4 panel">
               <div class="panel-header"><h2 class="panel-title">A / B / C 四目标雷达对比</h2></div>
@@ -360,8 +408,16 @@
           <div id="rdComplianceOutput"></div>
         </div>
       </section>
+
+      <!-- ⑥ 模型原理与数学定义 -->
+      <section id="view-explainer" class="view-panel hidden space-y-4">
+        <div id="modelExplainerRoot" class="space-y-4"></div>
+      </section>
     </main>
   </div>
+
+  <!-- 底部 5 步汇报模式步进条 -->
+  <div id="briefingStepper" class="hidden fixed bottom-0 inset-x-0 z-40 border-t" style="background: var(--bg-surface); border-color: var(--brand-border);"></div>
 
   <!-- 右侧上游依赖溯源抽屉 -->
   <div id="traceDrawer" class="fixed inset-y-0 right-0 w-96 max-w-full border-l z-40 transform translate-x-full transition-transform duration-200 flex flex-col" style="background: var(--bg-surface); border-color: var(--border-default);">
@@ -400,6 +456,8 @@
     } from "./js/charts.js";
     import { renderGanttChart } from "./js/gantt.js";
     import { initRdWorkflowTab } from "./js/rd_workflow.js";
+    import { renderModelExplainerPage, renderCapacityEnvelope, resizeExplainerCharts } from "./js/model_explainer.js";
+    import { initBriefingMode } from "./js/briefing.js";
 
     function showToast(msg, type = "info") {
       const box = document.getElementById("toastContainer");
@@ -413,15 +471,17 @@
       setTimeout(() => el.remove(), 3200);
     }
 
-    function switchView(view) {
+    function switchView(view, anchorId = null) {
       store.set({ activeView: view });
       document.querySelectorAll(".nav-item").forEach((b) => b.classList.toggle("active", b.dataset.view === view));
       document.querySelectorAll(".view-panel").forEach((p) => p.classList.toggle("hidden", p.id !== `view-${view}`));
       setTimeout(() => {
         resizeCharts();
+        resizeExplainerCharts();
         if (view === "resources") renderResourcesView();
         if (view === "optimize") renderOptimizeView();
         if (view === "schedule") renderScheduleView();
+        if (view === "explainer") renderModelExplainerPage(anchorId);
       }, 40);
     }
 
@@ -465,7 +525,18 @@
         document.getElementById("kpiRedSub").textContent = `优化后关键路径红灯：${optRed} 项`;
         document.getElementById("kpiYellowSub").textContent = `优化后关键路径黄灯：${optYel} 项`;
         document.getElementById("kpiBottleneckSub").textContent = `优化后峰值：${optPeak}%（削峰 ${(sum.bottleneck_peak_load_pct - optPeak).toFixed(1)}%）`;
+        const vBar = document.getElementById("valueSummaryBar");
+        vBar.innerHTML = `
+          <span class="font-semibold">优化价值摘要（${sol.tag}）</span>
+          <span class="num">
+            ${sum.bottleneck_department}峰值 <b>${sum.bottleneck_peak_load_pct}% → ${optPeak}%</b> ｜
+            关键路径红灯 <b>${sum.red_count} → ${optRed}</b> ｜
+            额外投入 <b>${sol.f2_total_extra_cost_wan} 万元</b> ｜
+            违约敞口 <b>${sol.c_penalty_wan} 万元</b>
+          </span>`;
+        vBar.classList.remove("hidden");
       } else {
+        document.getElementById("valueSummaryBar").classList.add("hidden");
         ["kpiProjectsSub", "kpiRedSub", "kpiYellowSub", "kpiBottleneckSub"].forEach((id) => {
           document.getElementById(id).textContent = "尚未运行优化";
         });
@@ -608,6 +679,8 @@
       });
 
       renderResourceHeatmap("heatmapContainer", s.beforeLoad, sol?.daily_resource_load || null, mode, sol?.tag || "");
+      const envSel = document.getElementById("resEnvDept");
+      renderCapacityEnvelope("resEnvelopeChart", envSel?.value || "风能");
 
       // Peak ranking sidebar
       const box = document.getElementById("bottleneckRankBox");
@@ -738,6 +811,16 @@
 
       const cur = store.getSelectedSolution();
       document.getElementById("btnAdoptSelected").textContent = cur ? `采纳 ${cur.tag} 进入排程` : "采纳当前方案";
+
+      const insEl = document.getElementById("autoPlanInsight");
+      if (insEl && solC && solB) {
+        const costDiff = (solC.f2_total_extra_cost_wan - solB.f2_total_extra_cost_wan).toFixed(1);
+        const delayDrop = solB.f1_weighted_delay > 0
+          ? (((solB.f1_weighted_delay - solC.f1_weighted_delay) / solB.f1_weighted_delay) * 100).toFixed(1)
+          : "0.0";
+        const penDrop = (solB.c_penalty_wan - solC.c_penalty_wan).toFixed(1);
+        insEl.textContent = `方案解读：方案 C 相比方案 B 多投入 ${costDiff} 万元，加权延误降低 ${delayDrop}%，违约敞口降低 ${penDrop} 万元。`;
+      }
     }
 
     function renderScheduleView() {
@@ -745,23 +828,25 @@
       const sol = store.getSelectedSolution();
       document.getElementById("activeSolutionLabel").textContent = sol ? `${sol.tag} (${sol.solution_id})` : "尚未选择";
 
-      renderGanttChart("ganttContainer", sol, s.dataset?.active_projects || [], async (taskId, newStart) => {
+      renderGanttChart("ganttContainer", sol, s.dataset?.active_projects || [], async (taskId, newStart, opts = {}) => {
         try {
           const res = await api.validateDrag(sol.solution_id, taskId, newStart);
           if (!res.valid) {
-            showToast(`防呆拦截：${res.warnings.join("；")}`, "error");
-          } else {
-            const target = sol.scheduled_tasks.find((t) => t.task_id === taskId);
-            if (target) {
-              target.start = res.new_start;
-              target.end = res.new_end;
-            }
-            if (res.daily_resource_load) sol.daily_resource_load = res.daily_resource_load;
-            showToast(`微调通过：${taskId} 已移至 D${res.new_start}–D${res.new_end}`, "success");
-            renderScheduleView();
+            if (!opts.silentToast) showToast(`防呆拦截：${res.warnings.join("；")}`, "error");
+            return res;
           }
+          const target = sol.scheduled_tasks.find((t) => t.task_id === taskId);
+          if (target) {
+            target.start = res.new_start;
+            target.end = res.new_end;
+          }
+          if (res.daily_resource_load) sol.daily_resource_load = res.daily_resource_load;
+          showToast(`微调通过：${taskId} 已移至 D${res.new_start}–D${res.new_end}`, "success");
+          renderScheduleView();
+          return res;
         } catch (err) {
           showToast(err.message, "error");
+          return { valid: false, warnings: [err.message] };
         }
       });
 
@@ -933,10 +1018,21 @@
       }
     });
 
-    window.addEventListener("resize", () => resizeCharts());
+    window.addEventListener("resize", () => {
+      resizeCharts();
+      resizeExplainerCharts();
+    });
+
+    document.getElementById("resEnvDept")?.addEventListener("change", (e) => {
+      renderCapacityEnvelope("resEnvelopeChart", e.target.value);
+    });
+    document.querySelectorAll(".btn-jump-exp").forEach((b) => {
+      b.addEventListener("click", () => switchView("explainer", b.dataset.jumpExp));
+    });
 
     loadInitialData().catch((e) => showToast(e.message, "error"));
     initRdWorkflowTab(() => store.get().selectedSolutionId, showToast);
+    initBriefingMode({ switchView, runOptimization, showToast });
   </script>
 </body>
 </html>
