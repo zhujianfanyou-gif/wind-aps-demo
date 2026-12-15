@@ -248,6 +248,7 @@ def run_nsga2_optimization(
     pop_size: int = 24,
     generations: int = 28,
     seed: int = 42,
+    on_progress=None,
 ) -> Dict:
     """Run TOC-seeded NSGA-II + CP-SAT repair, returning 8-15 Pareto solutions tagged A/B/C + real solve_trace."""
     t_total_start = time.perf_counter()
@@ -317,11 +318,13 @@ def run_nsga2_optimization(
         f0 = _fast_non_dominated_sort(cur_objs)[0]
         pts_seen = set()
         pts: List[List[float]] = []
+        pts_3d: List[List[float]] = []
         for idx in sorted(f0, key=lambda i: (cur_objs[i][0], cur_objs[i][1])):
             sig = (cur_objs[idx][0], cur_objs[idx][1])
             if sig not in pts_seen:
                 pts_seen.add(sig)
                 pts.append([cur_objs[idx][0], cur_objs[idx][1]])
+                pts_3d.append([cur_objs[idx][0], cur_objs[idx][1], cur_objs[idx][2]])
             if len(pts) >= 15:
                 break
         return {
@@ -331,9 +334,13 @@ def run_nsga2_optimization(
             "best_f3": min(cur_objs[i][2] for i in f0),
             "front0_size": len(pts),
             "front0_points": pts,
+            "front0_points_3d": pts_3d,
         }
 
-    generation_history: List[Dict] = [_snapshot_gen(0, pop_objs)]
+    snap0 = _snapshot_gen(0, pop_objs)
+    generation_history: List[Dict] = [snap0]
+    if on_progress:
+        on_progress("stage", {"stage": "toc_init", "ms": t_toc_ms, "gen": 0, "total_gens": generations, "snapshot": snap0})
     t_nsga_start = time.perf_counter()
 
     for gen_num in range(1, generations + 1):
@@ -381,7 +388,10 @@ def run_nsga2_optimization(
                 break
         population = next_pop
         pop_objs = next_objs
-        generation_history.append(_snapshot_gen(gen_num, pop_objs))
+        snap = _snapshot_gen(gen_num, pop_objs)
+        generation_history.append(snap)
+        if on_progress:
+            on_progress("gen", {"gen": gen_num, "total_gens": generations, "snapshot": snap})
 
     t_nsga_ms = round((time.perf_counter() - t_nsga_start) * 1000.0, 1)
 
@@ -439,8 +449,21 @@ def run_nsga2_optimization(
             continue
         seen_sig.add(sig)
         cpsat_repair_log.append(
-            {"candidate_idx": cand_no, "feasible": True, "solve_ms": c_ms, "hard_violations": 0, "f1": objs[0], "f2": objs[1], "kept": True, "reason": "入围前沿"}
+            {"candidate_idx": cand_no, "feasible": True, "solve_ms": c_ms, "hard_violations": 0, "f1": objs[0], "f2": objs[1], "f3": objs[2], "kept": True, "reason": "入围前沿"}
         )
+        if on_progress:
+            on_progress(
+                "cpsat",
+                {
+                    "candidate_idx": cand_no,
+                    "total_candidates": len(candidate_indices),
+                    "solve_ms": c_ms,
+                    "hard_violations": 0,
+                    "f1": objs[0],
+                    "f2": objs[1],
+                    "f3": objs[2],
+                },
+            )
 
         solutions.append(
             OptimizationSolution(

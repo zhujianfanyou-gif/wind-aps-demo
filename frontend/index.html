@@ -11,6 +11,7 @@
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/echarts-gl@2.0.9/dist/echarts-gl.min.js"></script>
   <link rel="stylesheet" href="./css/tokens.css" />
 </head>
 <body class="min-h-screen flex flex-col">
@@ -69,12 +70,15 @@
       </div>
     </div>
 
-    <!-- 真实请求阶段指示条（不造假百分比） -->
-    <div id="solveStageBar" class="hidden border-t px-4 py-1.5 text-xs flex items-center justify-between" style="background: var(--bg-subtle); border-color: var(--border-default);">
-      <div class="flex items-center gap-4">
-        <span id="stageText" style="color: var(--brand-accent);">规则排程与偏差识别 → 多目标寻优与约束修复（服务端计算中）→ 生成帕累托前沿</span>
+    <!-- 真实 SSE 求解进度指示条（逐代真实推进） -->
+    <div id="solveStageBar" class="hidden border-t px-4 py-2 text-xs space-y-1.5" style="background: var(--bg-subtle); border-color: var(--border-default);">
+      <div class="flex items-center justify-between gap-4">
+        <span id="stageText" class="font-medium" style="color: var(--brand-accent);">初始化 TOC 瓶颈启发式种群...</span>
+        <span id="stagePercentText" class="num font-bold" style="color: var(--text-primary);">0%</span>
       </div>
-      <div id="solveStageLine" class="w-40 progress-indeterminate"></div>
+      <div class="w-full h-1.5 rounded overflow-hidden" style="background: var(--border-default);">
+        <div id="stageProgressFill" class="h-full transition-all duration-150" style="width: 0%; background: var(--brand-accent);"></div>
+      </div>
     </div>
   </header>
 
@@ -294,14 +298,21 @@
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
           <div class="lg:col-span-9 panel">
             <div class="panel-header">
-              <h2 class="panel-title">多维共享资源日负荷热力图（8 专业人力 × Bladed/Sesam 算力）</h2>
-              <div class="inline-flex rounded border overflow-hidden text-xs" style="border-color: var(--border-default);">
-                <button data-hmode="before" class="hmode-btn px-3 py-1 font-medium">优化前</button>
-                <button data-hmode="after" class="hmode-btn px-3 py-1 font-medium">优化后</button>
-                <button data-hmode="diff" class="hmode-btn px-3 py-1 font-medium">差值</button>
+              <h2 class="panel-title">多维共享资源负荷视图（8 专业人力 × Bladed/Sesam 算力）</h2>
+              <div class="flex items-center gap-2">
+                <div class="inline-flex rounded border overflow-hidden text-xs" style="border-color: var(--border-default);">
+                  <button data-rdim="2d" class="rdim-btn px-2.5 py-1 font-medium">2D 热力图</button>
+                  <button data-rdim="3d" class="rdim-btn px-2.5 py-1 font-medium">3D 负荷地形</button>
+                </div>
+                <div class="inline-flex rounded border overflow-hidden text-xs" style="border-color: var(--border-default);">
+                  <button data-hmode="before" class="hmode-btn px-3 py-1 font-medium">优化前</button>
+                  <button data-hmode="after" class="hmode-btn px-3 py-1 font-medium">优化后</button>
+                  <button data-hmode="diff" class="hmode-btn px-3 py-1 font-medium">差值</button>
+                </div>
               </div>
             </div>
             <div id="heatmapContainer" class="w-full h-[460px] p-2"></div>
+            <div id="terrain3DContainer" class="hidden w-full h-[460px] p-2"></div>
           </div>
 
           <div class="lg:col-span-3 panel flex flex-col">
@@ -335,6 +346,15 @@
           <div class="text-sm font-semibold">尚未运行多目标 APS 排期优化</div>
           <div class="text-xs" style="color: var(--text-muted);">点击下方按钮启动 NSGA-II 四目标帕累托寻优与 CP-SAT 齿轮组硬约束修复</div>
           <button id="btnEmptyOptimize" class="btn btn-primary">运行 APS 优化</button>
+        </div>
+
+        <!-- 实时 3D 帕累托目标空间（WebGL，支持拖拽 360° 旋转与 SSE 实时演化渲染） -->
+        <div id="pareto3DPanel" class="hidden panel">
+          <div class="panel-header">
+            <h2 class="panel-title">3D 帕累托目标空间（F1 延误 × F2 成本 × F3 负荷方差 · 实时渲染 / 鼠标可 360° 旋转）</h2>
+            <span id="pareto3DStatus" class="num text-xs" style="color: var(--brand-accent);">WebGL 就绪</span>
+          </div>
+          <div id="pareto3DContainer" class="w-full h-[360px]"></div>
         </div>
 
         <!-- 三联图表区 -->
@@ -468,6 +488,7 @@
     import { renderModelExplainerPage, renderCapacityEnvelope, resizeExplainerCharts } from "./js/model_explainer.js";
     import { initBriefingMode } from "./js/briefing.js";
     import { renderSolverTracePanel, resizeSolverTraceCharts } from "./js/solver_trace.js";
+    import { renderPareto3D, renderResourceTerrain3D, resize3DCharts } from "./js/charts3d.js";
 
     function showToast(msg, type = "info") {
       const box = document.getElementById("toastContainer");
@@ -488,6 +509,8 @@
       setTimeout(() => {
         resizeCharts();
         resizeExplainerCharts();
+        resizeSolverTraceCharts();
+        resize3DCharts();
         if (view === "resources") renderResourcesView();
         if (view === "optimize") renderOptimizeView();
         if (view === "schedule") renderScheduleView();
@@ -677,18 +700,37 @@
       document.getElementById("traceDrawer").classList.remove("translate-x-full");
     }
 
+    let resourceDim = "2d";
+
     function renderResourcesView() {
       const s = store.get();
       const sol = store.getSelectedSolution();
       const mode = sol ? s.heatmapMode : "before";
 
+      document.querySelectorAll(".rdim-btn").forEach((b) => {
+        const active = b.dataset.rdim === resourceDim;
+        b.style.background = active ? "var(--brand)" : "var(--bg-elevated)";
+        b.style.color = active ? "#fff" : "var(--text-secondary)";
+      });
       document.querySelectorAll(".hmode-btn").forEach((b) => {
         const active = b.dataset.hmode === mode;
         b.style.background = active ? "var(--brand)" : "var(--bg-elevated)";
         b.style.color = active ? "#fff" : "var(--text-secondary)";
       });
 
-      renderResourceHeatmap("heatmapContainer", s.beforeLoad, sol?.daily_resource_load || null, mode, sol?.tag || "");
+      const h2d = document.getElementById("heatmapContainer");
+      const h3d = document.getElementById("terrain3DContainer");
+      if (resourceDim === "3d") {
+        h2d.classList.add("hidden");
+        h3d.classList.remove("hidden");
+        const activeMap = mode === "after" && sol ? sol.daily_resource_load : s.beforeLoad;
+        renderResourceTerrain3D("terrain3DContainer", activeMap, mode === "after" && sol ? `优化后 (${sol.tag})` : "优化前（初始排期）");
+      } else {
+        h3d.classList.add("hidden");
+        h2d.classList.remove("hidden");
+        renderResourceHeatmap("heatmapContainer", s.beforeLoad, sol?.daily_resource_load || null, mode, sol?.tag || "");
+      }
+
       const envSel = document.getElementById("resEnvDept");
       renderCapacityEnvelope("resEnvelopeChart", envSel?.value || "风能");
 
@@ -769,9 +811,16 @@
       }
 
       document.getElementById("optimizeEmptyState").classList.add("hidden");
+      document.getElementById("pareto3DPanel").classList.remove("hidden");
       document.getElementById("optimizeContent").classList.remove("hidden");
       document.getElementById("optimizeSummaryMeta").textContent =
         `获得 ${s.solutions.length} 个可行解 · 0 条硬约束违规${s.lastOptimizeSec ? ` · 耗时 ${s.lastOptimizeSec}s` : ""}`;
+
+      renderPareto3D("pareto3DContainer", {
+        solutions: s.solutions,
+        idealPoint: s.solveTrace?.ideal_point || null,
+      });
+      document.getElementById("pareto3DStatus").textContent = `最终 3D 前沿 · ${s.solutions.length} 个 0 违规解`;
 
       renderParetoChart("paretoContainer", s.solutions, s.selectedSolutionId, (solId) => {
         store.set({ selectedSolutionId: solId, heatmapMode: "after" });
@@ -897,41 +946,97 @@
 
     async function runOptimization() {
       const bar = document.getElementById("solveStageBar");
+      const stageText = document.getElementById("stageText");
+      const pctText = document.getElementById("stagePercentText");
+      const fill = document.getElementById("stageProgressFill");
       const btn = document.getElementById("btnOptimize");
+
       bar.classList.remove("hidden");
       btn.disabled = true;
+      switchView("optimize");
+      document.getElementById("optimizeEmptyState").classList.add("hidden");
+      document.getElementById("pareto3DPanel").classList.remove("hidden");
+
       const t0 = performance.now();
-      try {
-        await loadInitialData();
-        const res = await api.runOptimize(store.get().includeWhatIf, []);
-        const sec = ((performance.now() - t0) / 1000).toFixed(2);
-        if (!res.feasible) {
-          store.set({ diagnosis: res.diagnosis, solutions: [], selectedSolutionId: null, lastOptimizeSec: sec });
-          showToast(res.diagnosis, "error");
-          switchView("optimize");
-          return;
-        }
-        const defaultSol = res.solutions.find((x) => x.solution_id === "sol_C") || res.solutions[0];
-        store.set({
-          diagnosis: null,
-          solutions: res.solutions,
-          beforeLoad: res.before_load,
-          whatIfImpact: res.what_if_impact,
-          solveTrace: res.solve_trace || null,
-          selectedSolutionId: defaultSol.solution_id,
-          heatmapMode: "after",
-          lastOptimizeSec: sec,
+      await loadInitialData();
+
+      const setProgress = (pct, msg) => {
+        const p = Math.min(100, Math.max(0, Math.round(pct)));
+        fill.style.width = `${p}%`;
+        pctText.textContent = `${p}%`;
+        stageText.textContent = msg;
+      };
+      setProgress(4, "阶段 1/3：TOC 瓶颈启发式初始化种群...");
+
+      return new Promise((resolve) => {
+        const url = `/api/optimize/stream?include_what_if_offshore=${store.get().includeWhatIf}`;
+        const es = new EventSource(url);
+
+        const cleanup = () => {
+          es.close();
+          btn.disabled = false;
+          setTimeout(() => bar.classList.add("hidden"), 800);
+        };
+
+        es.addEventListener("stage", (evt) => {
+          const d = JSON.parse(evt.data);
+          setProgress(10, `阶段 1/3 完成（${d.ms}ms）：TOC 初始前沿 ${d.snapshot.front0_size} 解，启动 NSGA-II 演化...`);
+          document.getElementById("pareto3DStatus").textContent = `实时演化 · Gen 0 / ${d.total_gens}`;
+          renderPareto3D("pareto3DContainer", { livePoints: d.snapshot.front0_points_3d, genLabel: "Gen 0" });
         });
-        updateNavDots();
-        renderOverview();
-        showToast(`求解完成：${res.solutions.length} 个帕累托解，0 条硬约束违规（${sec}s）`, "success");
-        switchView("optimize");
-      } catch (err) {
-        showToast(err.message, "error");
-      } finally {
-        btn.disabled = false;
-        bar.classList.add("hidden");
-      }
+
+        es.addEventListener("gen", (evt) => {
+          const d = JSON.parse(evt.data);
+          const pct = 10 + (d.gen / d.total_gens) * 60;
+          setProgress(pct, `阶段 2/3：NSGA-II 演化 Gen ${d.gen}/${d.total_gens} · 最优 F1=${d.snapshot.best_f1} · 前沿解 ${d.snapshot.front0_size}`);
+          document.getElementById("pareto3DStatus").textContent = `实时演化 · Gen ${d.gen} / ${d.total_gens} · F1=${d.snapshot.best_f1}`;
+          renderPareto3D("pareto3DContainer", { livePoints: d.snapshot.front0_points_3d, genLabel: `Gen ${d.gen}` });
+        });
+
+        es.addEventListener("cpsat", (evt) => {
+          const d = JSON.parse(evt.data);
+          const pct = 70 + (d.candidate_idx / Math.max(1, d.total_candidates)) * 28;
+          setProgress(pct, `阶段 3/3：OR-Tools CP-SAT 齿轮组修复候选 #${d.candidate_idx}/${d.total_candidates}（${d.solve_ms}ms · 0 违规）`);
+          document.getElementById("pareto3DStatus").textContent = `CP-SAT 修复中 · #${d.candidate_idx}/${d.total_candidates} (0 违规)`;
+        });
+
+        es.addEventListener("complete", (evt) => {
+          const res = JSON.parse(evt.data);
+          const sec = ((performance.now() - t0) / 1000).toFixed(2);
+          setProgress(100, `求解完成：${res.solutions?.length || 0} 个 0 违规帕累托解（${sec}s）`);
+          cleanup();
+
+          if (!res.feasible) {
+            store.set({ diagnosis: res.diagnosis, solutions: [], selectedSolutionId: null, lastOptimizeSec: sec });
+            showToast(res.diagnosis, "error");
+            renderOptimizeView();
+            resolve();
+            return;
+          }
+          const defaultSol = res.solutions.find((x) => x.solution_id === "sol_C") || res.solutions[0];
+          store.set({
+            diagnosis: null,
+            solutions: res.solutions,
+            beforeLoad: res.before_load,
+            whatIfImpact: res.what_if_impact,
+            solveTrace: res.solve_trace || null,
+            selectedSolutionId: defaultSol.solution_id,
+            heatmapMode: "after",
+            lastOptimizeSec: sec,
+          });
+          updateNavDots();
+          renderOverview();
+          renderOptimizeView();
+          showToast(`实时求解完成：${res.solutions.length} 个帕累托解，0 条硬约束违规（${sec}s）`, "success");
+          resolve();
+        });
+
+        es.onerror = () => {
+          cleanup();
+          showToast("实时求解流中断，请重试", "error");
+          resolve();
+        };
+      });
     }
 
     // Event bindings
@@ -973,6 +1078,13 @@
     document.getElementById("toggleWhatIf").addEventListener("change", async (e) => {
       store.set({ includeWhatIf: e.target.checked });
       await runOptimization();
+    });
+
+    document.querySelectorAll(".rdim-btn").forEach((b) => {
+      b.addEventListener("click", () => {
+        resourceDim = b.dataset.rdim;
+        renderResourcesView();
+      });
     });
 
     document.querySelectorAll(".hmode-btn").forEach((b) => {
@@ -1034,6 +1146,7 @@
       resizeCharts();
       resizeExplainerCharts();
       resizeSolverTraceCharts();
+      resize3DCharts();
     });
 
     document.getElementById("resEnvDept")?.addEventListener("change", (e) => {

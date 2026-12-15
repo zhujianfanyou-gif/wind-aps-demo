@@ -5,6 +5,8 @@ from __future__ import annotations
 import csv
 import io
 import json
+import queue
+import threading
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Union
@@ -292,6 +294,102 @@ def optimize_run(req: OptimizeRequest):
         "what_if_impact": what_if_impact,
         "solve_trace": res.get("solve_trace"),
     }
+
+
+@app.get("/api/optimize/stream")
+def optimize_stream(include_what_if_offshore: bool = Query(default=False)):
+    """Real-time SSE stream emitting live TOC / NSGA-II generation / CP-SAT repair events."""
+    active_projects, active_tasks = state.get_active_subset(include_what_if_offshore)
+    before_load = compute_daily_resource_load(active_tasks, state.resources, horizon=30)
+    ev_queue: "queue.Queue[Optional[str]]" = queue.Queue()
+
+    def emit(event_name: str, payload: Dict[str, Any]) -> None:
+        ev_queue.put(f"event: {event_name}\ndata: {json.dumps(payload, ensure_ascii=False)}\n\n")
+
+    def worker() -> None:
+        try:
+            res = run_nsga2_optimization(
+                active_projects,
+                active_tasks,
+                state.resources,
+                on_progress=lambda ev, data: emit(ev, data),
+            )
+            if not res["feasible"]:
+                emit("complete", {"feasible": False, "diagnosis": res["diagnosis"], "solutions": [], "before_load": before_load})
+                return
+
+            solutions: List[OptimizationSolution] = res["solutions"]
+            state.solutions = {s.solution_id: s for s in solutions}
+            state.last_include_what_if = include_what_if_offshore
+            if not include_what_if_offshore:
+                state.base_sol_c_cache = next((s for s in solutions if s.solution_id == "sol_C"), solutions[0])
+
+            what_if_impact = None
+            if include_what_if_offshore:
+                base_sol_c = state.base_sol_c_cache
+                if base_sol_c is None:
+                    base_projs, base_tasks = state.get_active_subset(False)
+                    base_res = run_nsga2_optimization(base_projs, base_tasks, state.resources, pop_size=18, generations=15)
+                    base_sol_c = (
+                        next((s for s in base_res["solutions"] if s.solution_id == "sol_C"), base_res["solutions"][0])
+                        if base_res["feasible"] and base_res["solutions"]
+                        else None
+                    )
+                    state.base_sol_c_cache = base_sol_c
+                sol_c_new = next((s for s in solutions if s.solution_id == "sol_C"), solutions[0])
+                added_cost = round(sol_c_new.f2_total_extra_cost_wan - (base_sol_c.f2_total_extra_cost_wan if base_sol_c else 0.0), 2)
+                affected = []
+                if base_sol_c:
+                    base_end_map = {st["task_id"]: st["end"] for st in base_sol_c.scheduled_tasks}
+                    proj_shift: Dict[str, int] = {}
+                    for st in sol_c_new.scheduled_tasks:
+                        tid = st["task_id"]
+                        if tid in base_end_map:
+                            diff = st["end"] - base_end_map[tid]
+                            if diff > 0:
+                                proj_shift[st["project_id"]] = max(proj_shift.get(st["project_id"], 0), diff)
+                    p_name_map = {p.project_id: p.project_name for p in state.all_projects}
+                    affected = [
+                        {"project_id": pid, "project_name": p_name_map.get(pid, pid), "shifted_days": days}
+                        for pid, days in proj_shift.items()
+                    ]
+                what_if_impact = {
+                    "inserted_project": "DF-2026-004 三峡福建近海200MW海上风电项目",
+                    "added_extra_cost_wan": max(0.0, added_cost),
+                    "new_total_extra_cost_wan": sol_c_new.f2_total_extra_cost_wan,
+                    "affected_projects": affected,
+                }
+
+            emit(
+                "complete",
+                {
+                    "feasible": True,
+                    "diagnosis": None,
+                    "solutions": [s.model_dump() for s in solutions],
+                    "before_load": before_load,
+                    "what_if_impact": what_if_impact,
+                    "solve_trace": res.get("solve_trace"),
+                },
+            )
+        except Exception as exc:
+            emit("error_msg", {"detail": str(exc)})
+        finally:
+            ev_queue.put(None)
+
+    threading.Thread(target=worker, daemon=True).start()
+
+    def event_gen():
+        while True:
+            item = ev_queue.get()
+            if item is None:
+                break
+            yield item
+
+    return StreamingResponse(
+        event_gen(),
+        media_type="text/event-stream",
+        headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
+    )
 
 
 @app.post("/api/gantt/validate_drag")
