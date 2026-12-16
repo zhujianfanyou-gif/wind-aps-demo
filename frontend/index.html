@@ -37,7 +37,7 @@
         </div>
         <div class="min-w-0">
           <div class="flex items-center gap-2">
-            <span class="font-semibold text-[14px] md:text-[15px] tracking-tight truncate" style="color: var(--text-primary);">东方风电 · 技术准备 APS 决策舱</span>
+            <span class="font-semibold text-[16px] md:text-[18px] tracking-tight truncate" style="color: var(--text-primary);">东方风电 · 技术准备 APS 决策舱</span>
             <span id="baselineBadge" class="badge badge-warn shrink-0">草稿态</span>
           </div>
           <div id="portfolioSummary" class="text-[11px] md:text-[12px] truncate hidden sm:block" style="color: var(--text-muted);">载入在执风电项目组合中...</div>
@@ -65,7 +65,7 @@
           <button id="btnMoreMenu" class="btn btn-secondary" title="更多操作" aria-label="更多操作">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="5" r="1.5"></circle><circle cx="12" cy="12" r="1.5"></circle><circle cx="12" cy="19" r="1.5"></circle></svg>
           </button>
-          <div id="moreDropdown" class="hidden absolute right-0 mt-1 w-44 panel py-1 z-50">
+          <div id="moreDropdown" class="hidden absolute right-0 mt-1 w-44 panel p-2 z-50">
             <button id="btnReset" class="w-full text-left px-3 py-2 text-xs hover:opacity-80 flex items-center gap-2" style="color: var(--text-primary);">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path><path d="M3 3v5h5"></path></svg>
               <span>重置演示数据</span>
@@ -76,7 +76,7 @@
     </div>
 
     <!-- 真实 SSE 求解进度指示条（逐代真实推进） -->
-    <div id="solveStageBar" class="hidden border-t px-4 py-2 text-xs space-y-1.5" style="background: var(--bg-subtle); border-color: var(--border-default);">
+    <div id="solveStageBar" class="hidden border-t px-4 py-3 text-xs space-y-2" style="background: var(--bg-subtle); border-color: var(--border-default);">
       <div class="flex items-center justify-between gap-4">
         <span id="stageText" class="font-medium" style="color: var(--brand-accent);">初始化 TOC 瓶颈启发式种群...</span>
         <span id="stagePercentText" class="num font-bold" style="color: var(--text-primary);">0%</span>
@@ -604,7 +604,7 @@
             })
             .join("");
           return `
-            <div data-goto-proj="${p.project_id}" class="p-2.5 rounded border cursor-pointer hover:opacity-90" style="background: var(--bg-subtle); border-color: var(--border-default);">
+            <div data-goto-proj="${p.project_id}" class="py-2.5 px-2 border-b last:border-b-0 cursor-pointer hover:opacity-90" style="border-color: var(--border-default);">
               <div class="flex items-center justify-between text-xs mb-1.5">
                 <div class="truncate">
                   <span class="num font-semibold" style="color: var(--brand-accent);">${p.project_id}</span>
