@@ -22,10 +22,10 @@
   --border-strong: #324666;
   --grid-line: rgba(148, 163, 184, 0.12);
 
-  /* 文字色 */
+  /* 文字色（WCAG AA 对比度校核） */
   --text-primary: #e8eef7;
-  --text-secondary: #9cb0cc;
-  --text-muted: #6c82a3;
+  --text-secondary: #a4b8d4;
+  --text-muted: #8397b5;
   --text-on-brand: #ffffff;
 
   /* 语义状态色（严格三档，仅用于状态表达） */
@@ -70,10 +70,10 @@
   --border-strong: #b6c4d6;
   --grid-line: rgba(15, 23, 42, 0.08);
 
-  /* 文字色 */
+  /* 文字色（WCAG AA 对比度校核） */
   --text-primary: #0f1c30;
   --text-secondary: #43556e;
-  --text-muted: #6e8098;
+  --text-muted: #556780;
   --text-on-brand: #ffffff;
 
   /* 语义状态色 */
@@ -109,7 +109,33 @@ body {
   font-family: var(--font-sans);
   font-size: 13px;
   line-height: 1.5;
+  caret-color: var(--brand-accent);
+  text-underline-offset: 3px;
   -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--brand-soft);
+  color: var(--text-primary);
+}
+
+:focus-visible {
+  outline: 2px solid var(--brand-accent);
+  outline-offset: 2px;
+}
+
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-subtle);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 4px;
 }
 
 .num,
@@ -244,6 +270,7 @@ body {
   border-radius: var(--radius);
   font-size: 12px;
   font-weight: 600;
+  white-space: nowrap;
   border: 1px solid transparent;
 }
 
