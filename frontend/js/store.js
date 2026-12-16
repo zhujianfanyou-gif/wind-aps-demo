@@ -8,9 +8,27 @@ const savedTheme = (() => {
   }
 })();
 
+const savedRole = (() => {
+  try {
+    return localStorage.getItem("dec_aps_role") || "planner";
+  } catch {
+    return "planner";
+  }
+})();
+
+const savedDept = (() => {
+  try {
+    return localStorage.getItem("dec_aps_dept") || "风能";
+  } catch {
+    return "风能";
+  }
+})();
+
 const state = {
   theme: savedTheme,
-  activeView: "overview", // overview | rd_flow | resources | optimize | schedule
+  role: savedRole, // planner | engineer | executive
+  engineerDept: savedDept,
+  activeView: savedRole === "engineer" ? "my_tasks" : "overview", // overview | my_tasks | rd_flow | resources | optimize | schedule | explainer
   sidebarCollapsed: false,
   includeWhatIf: false,
   dataset: null,
@@ -40,6 +58,16 @@ export const store = {
       document.documentElement.setAttribute("data-theme", patch.theme);
       try {
         localStorage.setItem("dec_aps_theme", patch.theme);
+      } catch {}
+    }
+    if (patch.role) {
+      try {
+        localStorage.setItem("dec_aps_role", patch.role);
+      } catch {}
+    }
+    if (patch.engineerDept) {
+      try {
+        localStorage.setItem("dec_aps_dept", patch.engineerDept);
       } catch {}
     }
     listeners.forEach((fn) => fn(state, patch));

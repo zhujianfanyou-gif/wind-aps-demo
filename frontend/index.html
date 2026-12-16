@@ -45,6 +45,13 @@
       </div>
 
       <div class="flex items-center gap-1.5 md:gap-2 shrink-0">
+        <!-- 顶栏三角色视角切换 -->
+        <div class="hidden xl:inline-flex rounded border overflow-hidden text-xs" style="border-color: var(--border-default);" title="切换不同岗位的工作台视角">
+          <button data-role="planner" class="role-btn px-2.5 py-1 font-medium">工程计划员</button>
+          <button data-role="engineer" class="role-btn px-2.5 py-1 font-medium">专业工程师</button>
+          <button data-role="executive" class="role-btn px-2.5 py-1 font-medium">管理层</button>
+        </div>
+
         <button id="btnOptimize" class="btn btn-primary" aria-label="运行 APS 优化">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>
           <span class="hidden sm:inline">运行 APS 优化</span>
@@ -97,7 +104,7 @@
       <nav class="space-y-1">
         <div class="px-2 pb-1 text-[11px] font-semibold uppercase tracking-wider" style="color: var(--text-muted);">技术准备业务主线</div>
 
-        <button class="nav-item active" data-view="overview">
+        <button class="nav-item active" data-view="overview" data-roles="planner,executive">
           <span class="flex items-center gap-2 whitespace-nowrap">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
             <span>1. 全局态势</span>
@@ -105,7 +112,15 @@
           <span id="dotOverview" class="status-dot"></span>
         </button>
 
-        <button class="nav-item" data-view="rd_flow">
+        <button class="nav-item" data-view="my_tasks" data-roles="planner,engineer">
+          <span class="flex items-center gap-2 whitespace-nowrap">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
+            <span>我的任务与时间窗</span>
+          </span>
+          <span id="dotMyTasks" class="status-dot ok"></span>
+        </button>
+
+        <button class="nav-item" data-view="rd_flow" data-roles="planner,engineer">
           <span class="flex items-center gap-2 whitespace-nowrap">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="5" cy="12" r="2.5"></circle><circle cx="19" cy="6" r="2.5"></circle><circle cx="19" cy="18" r="2.5"></circle><path d="M7.5 11L16.5 7M7.5 13l9 4"></path></svg>
             <span>2. 研发流程 (BU-1~5)</span>
@@ -113,7 +128,7 @@
           <span id="dotRdFlow" class="status-dot ok"></span>
         </button>
 
-        <button class="nav-item" data-view="resources">
+        <button class="nav-item" data-view="resources" data-roles="planner,engineer">
           <span class="flex items-center gap-2 whitespace-nowrap">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 3v18h18"></path><rect x="7" y="10" width="3" height="7"></rect><rect x="12" y="6" width="3" height="11"></rect><rect x="17" y="13" width="3" height="4"></rect></svg>
             <span>3. 资源与瓶颈</span>
@@ -121,15 +136,15 @@
           <span id="dotResources" class="status-dot"></span>
         </button>
 
-        <button class="nav-item" data-view="optimize">
+        <button class="nav-item" data-view="optimize" data-roles="planner,executive">
           <span class="flex items-center gap-2 whitespace-nowrap">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="7" cy="17" r="2"></circle><circle cx="12" cy="11" r="2"></circle><circle cx="18" cy="6" r="2"></circle><path d="M8.5 15.5l2-3M13.5 9.8l3-2.6"></path></svg>
-            <span>4. 优化决策</span>
+            <span>4. 方案与成本决策</span>
           </span>
           <span id="dotOptimize" class="status-dot"></span>
         </button>
 
-        <button class="nav-item" data-view="schedule">
+        <button class="nav-item" data-view="schedule" data-roles="planner,engineer,executive">
           <span class="flex items-center gap-2 whitespace-nowrap">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 6h10M8 12h12M6 18h8"></path></svg>
             <span>5. 排程与发布 (BU-6/7)</span>
@@ -222,8 +237,8 @@
                     <th class="whitespace-nowrap">工程号</th>
                     <th>交付物</th>
                     <th class="whitespace-nowrap">专业</th>
-                    <th class="whitespace-nowrap">ΔT</th>
-                    <th class="whitespace-nowrap">根因</th>
+                    <th class="whitespace-nowrap">延误(ΔT)</th>
+                    <th class="whitespace-nowrap">卡点原因</th>
                   </tr>
                 </thead>
                 <tbody id="topDeviationBody"></tbody>
@@ -239,6 +254,11 @@
           </div>
           <div id="expediteTableBox" class="overflow-x-auto"></div>
         </div>
+      </section>
+
+      <!-- 专业工程师：我的任务与时间窗 -->
+      <section id="view-my_tasks" class="view-panel hidden space-y-4">
+        <div id="myTasksRoot" class="space-y-4"></div>
       </section>
 
       <!-- ② 研发流程 (BU-1 ~ BU-5) -->
@@ -495,6 +515,7 @@
     import { initBriefingMode } from "./js/briefing.js";
     import { renderSolverTracePanel, resizeSolverTraceCharts } from "./js/solver_trace.js";
     import { renderPareto3D, renderResourceTerrain3D, resize3DCharts } from "./js/charts3d.js";
+    import { renderEngineerWorkbench } from "./js/role_workbench.js";
 
     function showToast(msg, type = "info") {
       const box = document.getElementById("toastContainer");
@@ -510,6 +531,19 @@
       setTimeout(() => el.remove(), 3200);
     }
 
+    function applyRoleUI() {
+      const role = store.get().role || "planner";
+      document.querySelectorAll(".role-btn").forEach((b) => {
+        const active = b.dataset.role === role;
+        b.style.background = active ? "var(--brand)" : "var(--bg-elevated)";
+        b.style.color = active ? "#fff" : "var(--text-secondary)";
+      });
+      document.querySelectorAll(".nav-item[data-roles]").forEach((b) => {
+        const allowed = (b.dataset.roles || "").split(",");
+        b.classList.toggle("hidden", !allowed.includes(role));
+      });
+    }
+
     function switchView(view, anchorId = null) {
       store.set({ activeView: view });
       document.querySelectorAll(".nav-item").forEach((b) => b.classList.toggle("active", b.dataset.view === view));
@@ -519,6 +553,7 @@
         resizeExplainerCharts();
         resizeSolverTraceCharts();
         resize3DCharts();
+        if (view === "my_tasks") renderEngineerWorkbench({ openTraceDrawer, refreshCompliance: refreshComplianceGate, showToast });
         if (view === "resources") renderResourcesView();
         if (view === "optimize") renderOptimizeView();
         if (view === "schedule") renderScheduleView();
@@ -846,15 +881,15 @@
       const cols = [solA, solC, solB];
 
       const metrics = [
-        { label: "F1 加权总延误天数", fn: (x) => x.f1_weighted_delay },
-        { label: "F2 额外投入总成本（万元）", fn: (x) => x.f2_total_extra_cost_wan },
-        { label: "F3 全院专业负荷方差", fn: (x) => x.f3_load_variance },
-        { label: "F4 稳定性与跨平台切换惩罚", fn: (x) => x.f4_stability_penalty },
-        { label: "C赶工 加急与外协成本（万元）", fn: (x) => x.c_expedite_wan },
-        { label: "C变更 并行与抢工溢价（万元）", fn: (x) => x.c_change_wan },
-        { label: "C违约 顺延交期风险敞口（万元）", fn: (x) => x.c_penalty_wan },
+        { label: "关键里程碑延误风险 (F1)", fn: (x) => x.f1_weighted_delay },
+        { label: "额外投入：赶工 + 变更 (F2，万元)", fn: (x) => x.f2_total_extra_cost_wan },
+        { label: "专业忙闲不均度 (F3)", fn: (x) => x.f3_load_variance },
+        { label: "近期计划变动代价 (F4)", fn: (x) => x.f4_stability_penalty },
+        { label: "加班与云算力加急费 C赶工（万元）", fn: (x) => x.c_expedite_wan },
+        { label: "并行抢工与设计冗余费 C变更（万元）", fn: (x) => x.c_change_wan },
+        { label: "逾期交货违约风险敞口 C违约（万元）", fn: (x) => x.c_penalty_wan },
         {
-          label: "关键路径残余延误合计（天）",
+          label: "关键路径仍延误天数合计（天）",
           fn: (x) => x.scheduled_tasks.reduce((acc, t) => acc + (t.is_critical ? t.residual_delay : 0), 0),
         },
       ];
@@ -950,6 +985,9 @@
       badge.className = ds.baseline_status.includes("冻结") ? "badge badge-ok" : "badge badge-warn";
       updateNavDots();
       renderOverview();
+      if (store.get().activeView === "my_tasks") {
+        renderEngineerWorkbench({ openTraceDrawer, refreshCompliance: refreshComplianceGate, showToast });
+      }
     }
 
     async function runOptimization() {
@@ -1060,6 +1098,17 @@
       bd.classList.toggle("hidden", !willOpen);
     });
     document.getElementById("mobileNavBackdrop")?.addEventListener("click", closeMobileNav);
+
+    document.querySelectorAll(".role-btn").forEach((b) => {
+      b.addEventListener("click", () => {
+        const nextRole = b.dataset.role;
+        store.set({ role: nextRole });
+        applyRoleUI();
+        if (nextRole === "engineer") switchView("my_tasks");
+        else if (nextRole === "executive") switchView(store.get().solutions.length ? "optimize" : "overview");
+        else switchView("overview");
+      });
+    });
 
     document.querySelectorAll(".nav-item").forEach((b) =>
       b.addEventListener("click", () => {
@@ -1200,6 +1249,8 @@
       b.addEventListener("click", () => switchView("explainer", b.dataset.jumpExp));
     });
 
+    applyRoleUI();
+    switchView(store.get().activeView || "overview");
     loadInitialData().catch((e) => showToast(e.message, "error"));
     initRdWorkflowTab(() => store.get().selectedSolutionId, showToast);
     initBriefingMode({ switchView, runOptimization, showToast });

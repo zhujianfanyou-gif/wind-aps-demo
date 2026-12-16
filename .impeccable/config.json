@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "marquee",
+        "value": "*",
+        "files": [
+          "frontend/index.html"
+        ],
+        "createdAt": "2026-12-16T06:20:48.890Z",
+        "reason": "No auto-scrolling marquee exists in frontend/index.html; false positive on static dashboard layout."
+      }
+    ]
+  }
+}
